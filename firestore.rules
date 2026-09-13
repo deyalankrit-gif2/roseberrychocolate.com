@@ -16,41 +16,55 @@ service cloud.firestore {
     }
 
     // --- PUBLIC COLLECTIONS (Patron Facing) ---
-    match /products/{docId} { allow read: if true; allow write: if isAdmin(); }
-    match /product-galleries/{docId} { allow read: if true; allow write: if isAdmin(); }
-    match /occasions/{docId} { allow read: if true; allow write: if isAdmin(); }
-    match /facilities/{docId} { allow read: if true; allow write: if isAdmin(); }
-    match /siteContent/{docId} { allow read: if true; allow write: if isAdmin(); }
+    // Readable by everyone; Writable by authenticated staff/admins
+    match /products/{docId} { 
+      allow read: if true; 
+      allow write: if isAuthenticated(); 
+    }
+    match /product-galleries/{docId} { 
+      allow read: if true; 
+      allow write: if isAuthenticated(); 
+    }
+    match /occasions/{docId} { 
+      allow read: if true; 
+      allow write: if isAuthenticated(); 
+    }
+    match /facilities/{docId} { 
+      allow read: if true; 
+      allow write: if isAuthenticated(); 
+    }
+    match /siteContent/{docId} { 
+      allow read: if true; 
+      allow write: if isAuthenticated(); 
+    }
 
     // --- SITE CONFIGURATION ---
     match /settings/{docId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAuthenticated();
     }
 
     // --- PATRON STORIES (Moderated Feedback) ---
     match /testimonials/{docId} {
-        allow read: if resource.data.status == 'approved' || isAdmin();
-        allow create: if isAuthenticated();
-        allow update, delete: if isAdmin();
+        allow read: if resource.data.status == 'approved' || isAuthenticated();
+        allow create: if true; // Allow guests to submit testimonials
+        allow update, delete: if isAuthenticated();
     }
 
     // --- USER-SPECIFIC & STAFF-MANAGED COLLECTIONS ---
     match /users/{userId} {
       allow read, update: if (request.auth != null && request.auth.uid == userId) || isAdmin();
-      allow create, delete: if isAdmin();
+      allow create, delete: if isAuthenticated();
     }
 
     match /customers/{customerId} {
       // Management and profile access
-      // Allowing list and get for all authenticated users to support the prototype's staff login flow
-      allow get, list: if isAuthenticated();
-      allow write: if isAuthenticated();
+      allow get, list, write: if isAuthenticated();
     }
 
     match /orders/{orderId} {
       // Patrons create and track their own journeys; Staff manage the production floor.
-      allow create: if isAuthenticated();
+      allow create: if true; // Allow guests to place orders
       allow get, list: if isAuthenticated();
       allow update: if isAuthenticated();
       allow delete: if isAdmin();
