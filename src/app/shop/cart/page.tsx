@@ -17,7 +17,8 @@ import {
   Star, 
   Headphones, 
   CheckCircle,
-  CreditCard
+  CreditCard,
+  Info
 } from 'lucide-react';
 import Link from 'next/link';
 import { Separator } from '@/components/ui/separator';
@@ -73,7 +74,7 @@ export default function CartPage() {
   };
 
   const financialSummary = useMemo(() => {
-    if (cart.length === 0) return { originalSubtotal: 0, totalSavings: 0, discountedSubtotal: 0, promoDiscount: 0, totalShipping: 0, grandTotal: 0 };
+    if (cart.length === 0) return { originalSubtotal: 0, totalSavings: 0, discountedSubtotal: 0, promoDiscount: 0, totalShipping: 0, grandTotal: 0, hasDistanceBased: false };
 
     const originalSubtotal = cart.reduce((acc, item) => acc + (Number(item.price || 0) * item.quantity), 0);
     
@@ -85,8 +86,13 @@ export default function CartPage() {
     }, 0);
 
     const totalSavings = originalSubtotal - discountedSubtotal;
-    const totalShipping = cart.reduce((acc, item) => acc + (Number(item.shippingCost || 0) * item.quantity), 0);
     
+    const totalShipping = cart.reduce((acc, item) => {
+      if (item.shippingMode === 'DistanceBased') return acc;
+      return acc + (Number(item.shippingCost || 0) * item.quantity);
+    }, 0);
+
+    const hasDistanceBased = cart.some(item => item.shippingMode === 'DistanceBased');
     const promoDiscount = discountedSubtotal > 1000 ? 50 : 0;
     const grandTotal = discountedSubtotal - promoDiscount + totalShipping;
 
@@ -96,7 +102,8 @@ export default function CartPage() {
       discountedSubtotal,
       promoDiscount,
       totalShipping,
-      grandTotal
+      grandTotal,
+      hasDistanceBased
     };
   }, [cart]);
 
@@ -244,12 +251,27 @@ export default function CartPage() {
                   )}
                   <div className="flex justify-between items-center text-stone-500 font-medium">
                     <span className="text-lg">Shipping</span>
-                    {financialSummary.totalShipping > 0 ? (
-                      <span className="text-stone-900 font-bold tabular-nums">{formatINR(financialSummary.totalShipping)}</span>
-                    ) : (
-                      <span className="text-green-600 font-black uppercase text-xs tracking-widest bg-green-50 px-3 py-1 rounded-full">FREE</span>
-                    )}
+                    <div className="text-right">
+                      {financialSummary.totalShipping > 0 ? (
+                        <span className="text-stone-900 font-bold tabular-nums">{formatINR(financialSummary.totalShipping)}</span>
+                      ) : (
+                        <span className={cn(
+                          "font-black uppercase text-xs tracking-widest px-3 py-1 rounded-full",
+                          financialSummary.hasDistanceBased ? "bg-primary/10 text-primary" : "bg-green-50 text-green-600"
+                        )}>
+                          {financialSummary.hasDistanceBased ? 'Separate' : 'FREE'}
+                        </span>
+                      )}
+                    </div>
                   </div>
+                  {financialSummary.hasDistanceBased && (
+                    <div className="bg-primary/5 border border-primary/10 p-3 rounded-xl flex gap-2 animate-in fade-in slide-in-from-top-2">
+                      <Info className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                      <p className="text-[10px] font-bold text-primary italic leading-tight">
+                        Shipping for some items will depend on distance, weight and quantity, payable separately.
+                      </p>
+                    </div>
+                  )}
                   {financialSummary.promoDiscount > 0 && (
                     <div className="flex justify-between items-center text-stone-500 font-medium">
                       <span className="text-lg">Special Offer</span>

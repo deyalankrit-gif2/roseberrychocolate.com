@@ -182,6 +182,8 @@ export type OrderHistoryItem = {
   recipeName?: string;
 };
 
+export type ShippingMode = 'Manual' | 'DistanceBased';
+
 export type Order = {
   id: string;
   customerId: string;
@@ -189,6 +191,7 @@ export type Order = {
   orderDate: string;
   totalAmount: number;
   shippingAmount?: number;
+  hasDistanceBasedShipping?: boolean;
   products: {
     productId: string;
     quantity: number;
@@ -322,6 +325,7 @@ export type Product = {
   wholesalePrice: number;
   discountPercent: number;
   shippingCost?: number;
+  shippingMode?: ShippingMode;
   availabilityStatus: 'In Stock' | 'Out of Stock';
   imageUrls: string[];
   mainImage?: string;

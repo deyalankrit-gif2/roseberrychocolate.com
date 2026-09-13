@@ -35,7 +35,8 @@ import {
   Move,
   ShieldAlert,
   Star,
-  Truck
+  Truck,
+  Info
 } from 'lucide-react';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
@@ -61,6 +62,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CHOCOLATE_TEXTURES, DEFAULT_TEXTURE } from '@/lib/textures';
 import { formatINR } from '@/lib/currency';
 import Link from 'next/link';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const SHAPE_CONFIG: Record<string, { fields: { name: string; label: string; placeholder?: string; type: 'number' | 'text' }[] }> = {
   Square: {
@@ -207,6 +210,7 @@ const productFormSchema = z.object({
   wholesalePrice: z.coerce.number().min(0, 'Wholesale Value must be at least 0.'),
   discountPercent: z.coerce.number().min(0).max(100).default(0),
   shippingCost: z.coerce.number().min(0).default(0),
+  shippingMode: z.enum(['Manual', 'DistanceBased']).default('Manual'),
   availabilityStatus: z.enum(['In Stock', 'Out of Stock']),
   mainImage: z.string().min(1, 'Main Photo is required.'),
   subPhoto1: z.string().optional(),
@@ -276,6 +280,7 @@ export default function ProductsPage() {
         wholesalePrice: base?.wholesalePrice || 0,
         discountPercent: base?.discountPercent || 0,
         shippingCost: base?.shippingCost || 0,
+        shippingMode: base?.shippingMode || 'Manual',
         availabilityStatus: base?.availabilityStatus || 'In Stock',
         imageUrls: [g.mainImage, ...g.subImages],
         imageHint: base?.imageHint || 'artisan chocolate',
@@ -322,6 +327,7 @@ export default function ProductsPage() {
       wholesalePrice: 0,
       discountPercent: 0,
       shippingCost: 0,
+      shippingMode: 'Manual',
       availabilityStatus: 'In Stock',
       mainImage: '',
       subPhoto1: '',
@@ -337,6 +343,7 @@ export default function ProductsPage() {
   const watchSegment = useWatch({ control: form.control, name: 'segmentType' });
   const watchDimensions = useWatch({ control: form.control, name: 'productDimensions' });
   const watchPatternParams = useWatch({ control: form.control, name: 'surfacePatternParams' });
+  const watchShippingMode = useWatch({ control: form.control, name: 'shippingMode' });
 
   const currentTexture = useMemo(() => CHOCOLATE_TEXTURES.find(t => t.id === watchTextureId) || DEFAULT_TEXTURE, [watchTextureId]);
 
@@ -360,6 +367,7 @@ export default function ProductsPage() {
         wholesalePrice: editingProduct.wholesalePrice,
         discountPercent: editingProduct.discountPercent || 0,
         shippingCost: editingProduct.shippingCost || 0,
+        shippingMode: editingProduct.shippingMode || 'Manual',
         availabilityStatus: editingProduct.availabilityStatus,
         mainImage: urls[0] || '',
         subPhoto1: urls[1] || '',
@@ -394,6 +402,7 @@ export default function ProductsPage() {
         wholesalePrice: product.wholesalePrice,
         discountPercent: product.discountPercent || 0,
         shippingCost: product.shippingCost || 0,
+        shippingMode: product.shippingMode || 'Manual',
         availabilityStatus: product.availabilityStatus,
         mainImage: urls[0] || '',
         subPhoto1: urls[1] || '',
@@ -860,7 +869,7 @@ export default function ProductsPage() {
                      />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     <FormField control={form.control} name="price" render={({ field }) => (
                       <FormItem>
                         <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground">Retail Value (₹)</FormLabel>
@@ -882,13 +891,91 @@ export default function ProductsPage() {
                         <FormMessage />
                       </FormItem>
                     )} />
-                    <FormField control={form.control} name="shippingCost" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground flex items-center gap-2"><Truck className="h-3 w-3" /> Shipping Cost (₹)</FormLabel>
-                        <FormControl><Input type="number" className="h-12 rounded-xl" {...field} /></FormControl>
-                        <FormMessage />
+                  </div>
+
+                  <div className="space-y-6 pt-6 border-t border-stone-100">
+                    <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
+                      <Truck className="h-4 w-4" /> Shipping Strategy
+                    </div>
+                    
+                    <FormField control={form.control} name="shippingMode" render={({ field }) => (
+                      <FormItem className="space-y-4">
+                        <FormControl>
+                          <RadioGroup
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            value={field.value}
+                            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                          >
+                            <FormItem 
+                              className={cn(
+                                "flex items-center space-x-3 space-y-0 p-4 rounded-xl border-2 transition-all cursor-pointer",
+                                field.value === 'Manual' ? "border-primary bg-primary/5" : "border-stone-100 bg-stone-50/30"
+                              )}
+                              onClick={() => field.onChange('Manual')}
+                            >
+                              <FormControl>
+                                <RadioGroupItem value="Manual" />
+                              </FormControl>
+                              <div className="space-y-1">
+                                <FormLabel className="font-bold text-xs uppercase cursor-pointer">Fixed Artisan Rate</FormLabel>
+                                <p className="text-[9px] text-stone-400">Set a manual ₹ amount for this product.</p>
+                              </div>
+                            </FormItem>
+                            <FormItem 
+                              className={cn(
+                                "flex items-center space-x-3 space-y-0 p-4 rounded-xl border-2 transition-all cursor-pointer",
+                                field.value === 'DistanceBased' ? "border-primary bg-primary/5" : "border-stone-100 bg-stone-50/30"
+                              )}
+                              onClick={() => field.onChange('DistanceBased')}
+                            >
+                              <FormControl>
+                                <RadioGroupItem value="DistanceBased" />
+                              </FormControl>
+                              <div className="space-y-1">
+                                <FormLabel className="font-bold text-xs uppercase cursor-pointer">Variable (Separate Payment)</FormLabel>
+                                <p className="text-[9px] text-stone-400">Paid separately by customer based on logistics.</p>
+                              </div>
+                            </FormItem>
+                          </RadioGroup>
+                        </FormControl>
                       </FormItem>
                     )} />
+
+                    <AnimatePresence mode="wait">
+                      {watchShippingMode === 'Manual' ? (
+                        <motion.div
+                          key="manual"
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                          className="grid grid-cols-1 md:grid-cols-4 gap-8"
+                        >
+                          <FormField control={form.control} name="shippingCost" render={({ field }) => (
+                            <FormItem className="md:col-span-1">
+                              <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground flex items-center gap-2">Rate (₹)</FormLabel>
+                              <FormControl><Input type="number" className="h-12 rounded-xl" {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="distance"
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                          className="p-6 rounded-2xl border-2 border-dashed border-primary/20 bg-primary/5 flex gap-4 items-center"
+                        >
+                          <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                            <Info className="h-5 w-5" />
+                          </div>
+                          <p className="text-xs font-bold text-primary leading-relaxed italic">
+                            Shipping cost will depend on distance, weight and quantity. Which will have to be paid separately by the customer.
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
 
                   <div className="space-y-6">

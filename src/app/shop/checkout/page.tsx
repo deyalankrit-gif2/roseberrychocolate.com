@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, CreditCard, Lock, Sparkles, MapPin, ShieldCheck, Phone } from 'lucide-react';
+import { Loader2, CreditCard, Lock, Sparkles, MapPin, ShieldCheck, Phone, Info } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
 import Image from 'next/image';
@@ -19,6 +19,7 @@ import { collection, doc, setDoc, query, where, getDocs, updateDoc } from 'fireb
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { formatINR } from '@/lib/currency';
+import { cn } from '@/lib/utils';
 
 const checkoutSchema = z.object({
   name: z.string().min(2, 'Full name is required'),
@@ -80,8 +81,13 @@ export default function CheckoutPage() {
     }, 0);
 
     const totalSavings = originalAmount - discountedSubtotal;
-    const totalShipping = cart.reduce((acc, item) => acc + (Number(item.shippingCost || 0) * item.quantity), 0);
     
+    const totalShipping = cart.reduce((acc, item) => {
+      if (item.shippingMode === 'DistanceBased') return acc;
+      return acc + (Number(item.shippingCost || 0) * item.quantity);
+    }, 0);
+
+    const hasDistanceBased = cart.some(item => item.shippingMode === 'DistanceBased');
     const totalAmount = discountedSubtotal + totalShipping;
     
     // Assuming price is inclusive of 18% GST
@@ -99,7 +105,8 @@ export default function CheckoutPage() {
       baseAmount,
       cgst,
       sgst,
-      totalGst
+      totalGst,
+      hasDistanceBased
     };
   }, [cart]);
 
@@ -124,6 +131,7 @@ export default function CheckoutPage() {
       orderDate: new Date().toISOString().split('T')[0],
       totalAmount: totals.totalAmount,
       shippingAmount: totals.totalShipping,
+      hasDistanceBasedShipping: totals.hasDistanceBased,
       products: cart.map(item => ({ productId: item.id, quantity: item.quantity })),
       paymentStatus: 'Paid',
       deliveryStatus: 'New Order',
@@ -371,9 +379,22 @@ export default function CheckoutPage() {
                         {totals.totalShipping > 0 ? (
                           <span className="text-stone-300 tabular-nums">{formatINR(totals.totalShipping)}</span>
                         ) : (
-                          <span className="text-primary">FREE</span>
+                          <span className={cn(
+                            "font-black uppercase text-[10px] tracking-widest px-2 py-0.5 rounded-full",
+                            totals.hasDistanceBased ? "bg-primary/20 text-primary" : "text-primary"
+                          )}>
+                            {totals.hasDistanceBased ? 'Separate' : 'FREE'}
+                          </span>
                         )}
                     </div>
+                    {totals.hasDistanceBased && (
+                      <div className="bg-white/5 border border-white/10 p-3 rounded-xl flex gap-2 animate-in fade-in slide-in-from-top-2">
+                        <Info className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                        <p className="text-[10px] font-bold text-stone-400 italic leading-tight">
+                          Shipping cost will depend on distance, weight and quantity. Which will have to be paid separately by the customer.
+                        </p>
+                      </div>
+                    )}
                   </div>
                   <Separator className="bg-white/5" />
                   <div className="flex justify-between items-baseline pt-2">
