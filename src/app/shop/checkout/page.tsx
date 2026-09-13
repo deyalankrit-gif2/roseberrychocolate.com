@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, CreditCard, Lock, Sparkles, MapPin, ShieldCheck } from 'lucide-react';
+import { Loader2, CreditCard, Lock, Sparkles, MapPin, ShieldCheck, Phone } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
 import Image from 'next/image';
@@ -22,6 +22,7 @@ import { formatINR } from '@/lib/currency';
 
 const checkoutSchema = z.object({
   name: z.string().min(2, 'Full name is required'),
+  phone: z.string().min(10, 'Valid mobile number required'),
   email: z.string().email('Valid email is required'),
   address: z.string().min(5, 'Complete shipping address is required'),
   city: z.string().min(2, 'City is required'),
@@ -43,6 +44,7 @@ export default function CheckoutPage() {
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
       name: '',
+      phone: '',
       email: '',
       address: '',
       city: '',
@@ -86,6 +88,7 @@ export default function CheckoutPage() {
       id: orderId,
       customerId: `WEB-${values.email.split('@')[0].toUpperCase()}`,
       customerName: values.name,
+      customerPhone: values.phone,
       orderDate: new Date().toISOString().split('T')[0],
       totalAmount: total,
       products: cart.map(item => ({ productId: item.id, quantity: item.quantity })),
@@ -178,6 +181,18 @@ export default function CheckoutPage() {
                     <FormItem>
                       <FormLabel className="text-stone-400 uppercase text-[9px] tracking-[0.3em] font-black">Recipient Full Name</FormLabel>
                       <FormControl><Input placeholder="E.g., Priya Kumar" className="rounded-xl h-12 focus:ring-primary/20" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={form.control} name="phone" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-stone-400 uppercase text-[9px] tracking-[0.3em] font-black">Mobile Number</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-300" />
+                          <Input placeholder="E.g., +91 9876543210" className="pl-10 rounded-xl h-12 focus:ring-primary/20" {...field} />
+                        </div>
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
