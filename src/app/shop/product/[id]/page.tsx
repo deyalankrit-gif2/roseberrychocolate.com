@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -65,6 +66,7 @@ export default function ProductDetailPage() {
         description: 'Meticulously tempered in Kolkata for the true connoisseur. Zero artificial preservatives. Just pure artisan joy.',
         price: 0,
         wholesalePrice: 0,
+        discountPercent: 0,
         availabilityStatus: 'In Stock',
         imageUrls: [galleryEntry.mainImage, ...galleryEntry.subImages],
         imageHint: 'artisan chocolate',
@@ -103,6 +105,9 @@ export default function ProductDetailPage() {
       <Button variant="outline" onClick={() => router.push('/shop')}>Return to Collection</Button>
     </div>
   );
+
+  const hasDiscount = (product.discountPercent || 0) > 0;
+  const effectivePrice = hasDiscount ? product.price * (1 - product.discountPercent / 100) : product.price;
 
   const addToCart = () => {
     requireAuth(() => {
@@ -295,11 +300,21 @@ export default function ProductDetailPage() {
           </div>
 
           <div className="flex items-center gap-6">
-             <span className="text-5xl font-bold text-primary">
-              {formatINR(product.price)}
-              {product.weight && <span className="text-2xl font-light ml-3 opacity-40"> • {product.weight} g</span>}
-             </span>
-             <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 uppercase tracking-widest text-[10px] px-3 py-1 font-bold">{product.availabilityStatus}</Badge>
+             <div className="flex flex-col">
+               {hasDiscount && (
+                 <span className="text-lg font-bold text-stone-400 line-through tracking-widest uppercase opacity-40">
+                   {formatINR(product.price)}
+                 </span>
+               )}
+               <span className="text-5xl font-bold text-primary">
+                {formatINR(effectivePrice)}
+                {product.weight && <span className="text-2xl font-light ml-3 opacity-40"> • {product.weight} g</span>}
+               </span>
+             </div>
+             <div className="flex flex-col gap-2">
+                <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 uppercase tracking-widest text-[10px] px-3 py-1 font-bold">{product.availabilityStatus}</Badge>
+                {hasDiscount && <Badge className="bg-rose-600 text-white border-none uppercase text-[8px] font-black tracking-widest py-1">{product.discountPercent}% PROMOTION</Badge>}
+             </div>
           </div>
 
           <div className="space-y-8 text-stone-600 leading-relaxed text-lg font-light">

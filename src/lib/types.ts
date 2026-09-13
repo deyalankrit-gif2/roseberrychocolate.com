@@ -319,6 +319,7 @@ export type Product = {
   segmentType?: SegmentType;
   price: number;
   wholesalePrice: number;
+  discountPercent: number;
   availabilityStatus: 'In Stock' | 'Out of Stock';
   imageUrls: string[];
   mainImage?: string;

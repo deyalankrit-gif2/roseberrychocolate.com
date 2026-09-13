@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useRef, useEffect } from 'react';
@@ -204,6 +205,7 @@ const productFormSchema = z.object({
   }).default({}),
   price: z.coerce.number().min(0, 'Retail Value must be at least 0.'),
   wholesalePrice: z.coerce.number().min(0, 'Wholesale Value must be at least 0.'),
+  discountPercent: z.coerce.number().min(0).max(100).default(0),
   availabilityStatus: z.enum(['In Stock', 'Out of Stock']),
   mainImage: z.string().min(1, 'Main Photo is required.'),
   subPhoto1: z.string().optional(),
@@ -271,6 +273,7 @@ export default function ProductsPage() {
         description: base?.description,
         price: base?.price || 0,
         wholesalePrice: base?.wholesalePrice || 0,
+        discountPercent: base?.discountPercent || 0,
         availabilityStatus: base?.availabilityStatus || 'In Stock',
         imageUrls: [g.mainImage, ...g.subImages],
         imageHint: base?.imageHint || 'artisan chocolate',
@@ -294,6 +297,7 @@ export default function ProductsPage() {
       }
     });
 
+    // Restored Rajbhog by removing the explicit name filter
     return list.filter(p => !p.isArchived).sort((a, b) => a.name.localeCompare(b.name));
   }, [allProductsRaw, galleries]);
 
@@ -314,6 +318,7 @@ export default function ProductsPage() {
       },
       price: 0,
       wholesalePrice: 0,
+      discountPercent: 0,
       availabilityStatus: 'In Stock',
       mainImage: '',
       subPhoto1: '',
@@ -350,6 +355,7 @@ export default function ProductsPage() {
         },
         price: editingProduct.price,
         wholesalePrice: editingProduct.wholesalePrice,
+        discountPercent: editingProduct.discountPercent || 0,
         availabilityStatus: editingProduct.availabilityStatus,
         mainImage: urls[0] || '',
         subPhoto1: urls[1] || '',
@@ -382,6 +388,7 @@ export default function ProductsPage() {
         },
         price: product.price,
         wholesalePrice: product.wholesalePrice,
+        discountPercent: product.discountPercent || 0,
         availabilityStatus: product.availabilityStatus,
         mainImage: urls[0] || '',
         subPhoto1: urls[1] || '',
@@ -848,7 +855,7 @@ export default function ProductsPage() {
                      />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <FormField control={form.control} name="price" render={({ field }) => (
                       <FormItem>
                         <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground">Retail Value (₹)</FormLabel>
@@ -859,6 +866,13 @@ export default function ProductsPage() {
                     <FormField control={form.control} name="wholesalePrice" render={({ field }) => (
                       <FormItem>
                         <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground">Wholesale Value (₹)</FormLabel>
+                        <FormControl><Input type="number" className="h-12 rounded-xl" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={form.control} name="discountPercent" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground">Discount (%)</FormLabel>
                         <FormControl><Input type="number" className="h-12 rounded-xl" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
@@ -1035,10 +1049,17 @@ export default function ProductsPage() {
                 </div>
                 <div className="flex justify-between items-end pt-4 border-t">
                   <div className="space-y-0.5">
-                    <p className="text-2xl font-bold">
-                      {formatINR(product.price)}
-                      {product.weight && <span className="text-sm font-medium text-stone-400 ml-2"> • {product.weight} g</span>}
-                    </p>
+                    <div className="flex flex-col">
+                      {product.discountPercent > 0 && (
+                        <span className="text-[10px] text-stone-400 line-through font-bold">
+                          {formatINR(product.price)}
+                        </span>
+                      )}
+                      <p className="text-2xl font-bold">
+                        {formatINR(product.discountPercent > 0 ? product.price * (1 - product.discountPercent / 100) : product.price)}
+                        {product.weight && <span className="text-sm font-medium text-stone-400 ml-2"> • {product.weight} g</span>}
+                      </p>
+                    </div>
                     <p className="text-[9px] text-stone-400 uppercase tracking-widest">{product.textureName || 'Smooth Milk'}</p>
                   </div>
                   <Badge variant={product.availabilityStatus === 'In Stock' ? 'default' : 'destructive'} className="rounded-full uppercase tracking-widest text-[8px] py-1.5 px-4">{product.availabilityStatus}</Badge>

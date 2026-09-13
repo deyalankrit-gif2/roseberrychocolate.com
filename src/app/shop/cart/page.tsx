@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -71,8 +72,12 @@ export default function CartPage() {
 
   if (!isClient) return null;
 
-  const subtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-  const discount = subtotal > 1000 ? 50 : 0; // Mock discount for visual fidelity
+  const subtotal = cart.reduce((acc, item) => {
+    const effectivePrice = item.discountPercent > 0 ? item.price * (1 - item.discountPercent / 100) : item.price;
+    return acc + (effectivePrice * item.quantity);
+  }, 0);
+  
+  const discount = subtotal > 1000 ? 50 : 0; // Additional promo discount
   const total = subtotal - discount;
 
   if (cart.length === 0) {
@@ -141,45 +146,56 @@ export default function CartPage() {
       
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-20">
         <div className="lg:col-span-8 space-y-8">
-          {cart.map((item) => (
-            <div key={item.id} className="group bg-white rounded-[2rem] p-6 md:p-8 flex flex-col sm:flex-row gap-8 shadow-sm hover:shadow-2xl transition-all duration-500 border border-stone-100">
-              <div className="h-32 w-full sm:w-40 md:w-48 relative rounded-2xl overflow-hidden flex-shrink-0 bg-stone-50 border border-stone-100">
-                <Image src={item.imageUrls[0]} alt={item.name} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
-              </div>
-              <div className="flex-grow flex flex-col justify-between py-1">
-                <div className="flex justify-between items-start gap-4">
-                  <div className="space-y-1">
-                    <h3 className="font-headline text-2xl md:text-3xl text-stone-900 group-hover:text-primary transition-colors leading-tight">{item.name}</h3>
-                    <div className="flex items-center gap-4 text-xs font-bold text-stone-400 uppercase tracking-widest">
-                       <span>{item.flavor}</span>
-                       <span className="h-1 w-1 rounded-full bg-stone-200"></span>
-                       <span className="text-green-600">In Stock</span>
+          {cart.map((item) => {
+            const hasDiscount = (item.discountPercent || 0) > 0;
+            const effectivePrice = hasDiscount ? item.price * (1 - item.discountPercent / 100) : item.price;
+            
+            return (
+              <div key={item.id} className="group bg-white rounded-[2rem] p-6 md:p-8 flex flex-col sm:flex-row gap-8 shadow-sm hover:shadow-2xl transition-all duration-500 border border-stone-100">
+                <div className="h-32 w-full sm:w-40 md:w-48 relative rounded-2xl overflow-hidden flex-shrink-0 bg-stone-50 border border-stone-100">
+                  <Image src={item.imageUrls[0]} alt={item.name} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                </div>
+                <div className="flex-grow flex flex-col justify-between py-1">
+                  <div className="flex justify-between items-start gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-3">
+                        <h3 className="font-headline text-2xl md:text-3xl text-stone-900 group-hover:text-primary transition-colors leading-tight">{item.name}</h3>
+                        {hasDiscount && <Badge className="bg-rose-600 text-white border-none text-[8px] font-black px-2 py-0.5">{item.discountPercent}% OFF</Badge>}
+                      </div>
+                      <div className="flex items-center gap-4 text-xs font-bold text-stone-400 uppercase tracking-widest">
+                         <span>{item.flavor}</span>
+                         <span className="h-1 w-1 rounded-full bg-stone-200"></span>
+                         <span className="text-green-600">In Stock</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end">
+                      {hasDiscount && <span className="text-xs text-stone-400 line-through font-bold">{formatINR(item.price)}</span>}
+                      <p className="font-bold text-2xl md:text-3xl text-stone-900 tabular-nums">{formatINR(effectivePrice)}</p>
                     </div>
                   </div>
-                  <p className="font-bold text-2xl md:text-3xl text-stone-900 tabular-nums">{formatINR(item.price)}</p>
-                </div>
-                
-                <div className="flex flex-wrap justify-between items-center mt-8 gap-4">
-                  <div className="flex items-center bg-stone-50 border border-stone-200 rounded-2xl p-1.5 shadow-inner">
-                    <Button variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-stone-400 hover:text-stone-900 transition-colors" onClick={() => updateQuantity(item.id, -1)}>
-                      <Minus className="h-4 w-4" />
-                    </Button>
-                    <span className="w-12 md:w-16 text-center text-lg font-bold text-stone-700 tabular-nums">{item.quantity}</span>
-                    <Button variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-stone-400 hover:text-stone-900 transition-colors" onClick={() => updateQuantity(item.id, 1)}>
-                      <Plus className="h-4 w-4" />
+                  
+                  <div className="flex flex-wrap justify-between items-center mt-8 gap-4">
+                    <div className="flex items-center bg-stone-50 border border-stone-200 rounded-2xl p-1.5 shadow-inner">
+                      <Button variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-stone-400 hover:text-stone-900 transition-colors" onClick={() => updateQuantity(item.id, -1)}>
+                        <Minus className="h-4 w-4" />
+                      </Button>
+                      <span className="w-12 md:w-16 text-center text-lg font-bold text-stone-700 tabular-nums">{item.quantity}</span>
+                      <Button variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-stone-400 hover:text-stone-900 transition-colors" onClick={() => updateQuantity(item.id, 1)}>
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <Button 
+                      variant="ghost" 
+                      className="bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-all h-12 w-12 md:h-14 md:w-14 p-0 rounded-2xl shadow-sm"
+                      onClick={() => removeItem(item.id)}
+                    >
+                      <Trash2 className="h-6 w-6" />
                     </Button>
                   </div>
-                  <Button 
-                    variant="ghost" 
-                    className="bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-all h-12 w-12 md:h-14 md:w-14 p-0 rounded-2xl shadow-sm"
-                    onClick={() => removeItem(item.id)}
-                  >
-                    <Trash2 className="h-6 w-6" />
-                  </Button>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           <div className="pt-4">
             <Button variant="ghost" className="rounded-full px-8 h-14 font-bold text-primary bg-primary/5 hover:bg-primary/10 transition-all group" asChild>
@@ -204,7 +220,7 @@ export default function CartPage() {
                   </div>
                   {discount > 0 && (
                     <div className="flex justify-between items-center text-stone-500 font-medium">
-                      <span className="text-lg">Discount</span>
+                      <span className="text-lg">Special Offer</span>
                       <span className="text-rose-500 font-bold tabular-nums">-{formatINR(discount)}</span>
                     </div>
                   )}

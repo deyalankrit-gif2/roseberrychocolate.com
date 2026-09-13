@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -70,8 +71,12 @@ export default function CheckoutPage() {
   }, []);
 
   const totals = useMemo(() => {
-    const totalAmount = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-    // Assuming price is inclusive of 18% GST as per shop listing "Tax Inc."
+    const totalAmount = cart.reduce((acc, item) => {
+      const effectivePrice = item.discountPercent > 0 ? item.price * (1 - item.discountPercent / 100) : item.price;
+      return acc + (effectivePrice * item.quantity);
+    }, 0);
+    
+    // Assuming price is inclusive of 18% GST
     const baseAmount = totalAmount / 1.18;
     const totalGst = totalAmount - baseAmount;
     const cgst = totalGst / 2;
@@ -303,20 +308,26 @@ export default function CheckoutPage() {
                </CardHeader>
                <CardContent className="p-10 pt-4 space-y-8 relative z-10">
                   <div className="max-h-[250px] overflow-y-auto space-y-5 pr-4 scrollbar-thin scrollbar-thumb-white/10">
-                    {cart.map((item) => (
-                      <div key={item.id} className="flex justify-between items-center group">
-                         <div className="flex items-center gap-4">
-                            <div className="h-12 w-12 relative rounded-xl overflow-hidden flex-shrink-0 bg-white/5 border border-white/10 group-hover:border-primary/50 transition-colors">
-                                <Image src={item.imageUrls?.[0] || 'https://picsum.photos/seed/default/400/300'} alt="" fill className="object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
-                            </div>
-                            <div className="space-y-0.5">
-                                <p className="text-sm font-bold text-stone-200 group-hover:text-primary transition-colors">{item.name}</p>
-                                <p className="text-[9px] text-stone-500 font-bold uppercase tracking-tighter">Qty: {item.quantity}</p>
-                            </div>
-                         </div>
-                         <span className="font-bold text-stone-100 tabular-nums">{formatINR(item.price * item.quantity)}</span>
-                      </div>
-                    ))}
+                    {cart.map((item) => {
+                      const effectiveItemPrice = (item.discountPercent || 0) > 0 ? item.price * (1 - item.discountPercent / 100) : item.price;
+                      return (
+                        <div key={item.id} className="flex justify-between items-center group">
+                          <div className="flex items-center gap-4">
+                              <div className="h-12 w-12 relative rounded-xl overflow-hidden flex-shrink-0 bg-white/5 border border-white/10 group-hover:border-primary/50 transition-colors">
+                                  <Image src={item.imageUrls?.[0] || 'https://picsum.photos/seed/default/400/300'} alt="" fill className="object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                              </div>
+                              <div className="space-y-0.5">
+                                  <p className="text-sm font-bold text-stone-200 group-hover:text-primary transition-colors">{item.name}</p>
+                                  <p className="text-[9px] text-stone-500 font-bold uppercase tracking-tighter">Qty: {item.quantity}</p>
+                              </div>
+                          </div>
+                          <div className="flex flex-col items-end">
+                            <span className="font-bold text-stone-100 tabular-nums">{formatINR(effectiveItemPrice * item.quantity)}</span>
+                            {item.discountPercent > 0 && <span className="text-[8px] font-black text-rose-500 uppercase tracking-widest">{item.discountPercent}% PROMO applied</span>}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                   <Separator className="bg-white/5" />
                   <div className="space-y-3">
