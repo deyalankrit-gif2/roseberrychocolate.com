@@ -66,7 +66,6 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [resendTimer, setResendTimer] = useState(0);
   
-  // Tracks whether we're mounted on the client
   const [isMounted, setIsMounted] = useState(false);
   
   const auth = useAuth();
@@ -74,6 +73,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
   const recaptchaVerifier = useRef<RecaptchaVerifier | null>(null);
+  const recaptchaPromise = useRef<Promise<RecaptchaVerifier | null> | null>(null);
   const isSendingOtpRef = useRef(false);
 
   useEffect(() => {
@@ -83,7 +83,6 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     };
   }, []);
 
-  // Cooldown timer effect
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (resendTimer > 0) {
@@ -94,16 +93,14 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     return () => clearInterval(interval);
   }, [resendTimer]);
 
-  // Clean up reCAPTCHA on unmount or close
   const cleanupRecaptcha = () => {
     if (recaptchaVerifier.current) {
       try {
         recaptchaVerifier.current.clear();
-      } catch (e) {
-        // Silent fail
-      }
+      } catch (e) {}
       recaptchaVerifier.current = null;
     }
+    recaptchaPromise.current = null;
     if (typeof document !== 'undefined') {
       const container = document.getElementById('recaptcha-container');
       if (container) {
@@ -112,44 +109,47 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     }
   };
 
-  const initRecaptcha = async () => {
+  const initRecaptcha = async (): Promise<RecaptchaVerifier | null> => {
     if (!auth) return null;
     
-    // If verifier already exists, try to reuse it
     if (recaptchaVerifier.current) {
       return recaptchaVerifier.current;
     }
 
-    const container = document.getElementById('recaptcha-container');
-    if (!container) return null;
-    
-    // Double ensure container is clean
-    container.innerHTML = '';
-    
-    try {
-      const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        size: 'invisible',
-        callback: () => {},
-        'expired-callback': () => {
-          cleanupRecaptcha();
-        }
-      });
-      
-      await verifier.render();
-      recaptchaVerifier.current = verifier;
-      return verifier;
-    } catch (e: any) {
-      console.error('Recaptcha init failed:', e);
-      // If rendering fails because it was already rendered (race condition),
-      // we try one cleanup and then let it fail so it can be retried.
-      cleanupRecaptcha();
-      return null;
+    if (recaptchaPromise.current) {
+      return recaptchaPromise.current;
     }
+
+    recaptchaPromise.current = (async () => {
+      const container = document.getElementById('recaptcha-container');
+      if (!container) return null;
+      
+      container.innerHTML = '';
+      
+      try {
+        const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+          size: 'invisible',
+          callback: () => {},
+          'expired-callback': () => {
+            cleanupRecaptcha();
+          }
+        });
+        
+        await verifier.render();
+        recaptchaVerifier.current = verifier;
+        return verifier;
+      } catch (e: any) {
+        console.error('Recaptcha init failed:', e);
+        cleanupRecaptcha();
+        return null;
+      }
+    })();
+
+    return recaptchaPromise.current;
   };
 
   useEffect(() => {
     if (!isOpen) {
-      // Small delay to allow fade out animation before resetting state
       const timer = setTimeout(() => {
         setView('sign-in');
         setMethod('email');
@@ -202,7 +202,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
           vipLevel: 'Silver',
           totalPurchaseValue: 0,
           joinedDate: new Date().toISOString().split('T')[0],
-        });
+        }, { merge: true });
       }
     } catch (e) {
       console.error('Profile sync failed', e);
@@ -290,7 +290,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
       const result = await signInWithPhoneNumber(auth, cleanPhone, verifier);
       setConfirmationResult(result);
       setView('verify-otp');
-      setResendTimer(15); // Set bypass/cooldown to 15 seconds
+      setResendTimer(15);
       toast({ title: "OTP Sent", description: "A verification code is on its way to your mobile." });
     } catch (error: any) {
       handleAuthError(error);
@@ -380,7 +380,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     } else if (code === 'auth/invalid-email') {
       message = "Please enter a valid email address.";
     } else if (code === 'auth/too-many-requests') {
-      message = "Standard verification limits reached. For high-frequency testing, please whitelist this phone number in your Firebase Console.";
+      message = "Verification limits reached. For high-frequency testing, please whitelist this phone number in your Firebase Console.";
     } else if (code === 'auth/invalid-phone-number') {
       message = "Please enter a valid mobile number with country code.";
     } else if (code === 'auth/code-expired') {
@@ -640,7 +640,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
                 <div className="space-y-2">
                   <p className="text-lg font-bold text-stone-800">Verify your indulgence</p>
                   <p className="text-xs text-stone-500 leading-relaxed px-4">
-                    We've sent a craft-protection link to <strong className="text-stone-900">{user?.email}</strong>. Please click it to continue your artisanal selection.
+                    We've sent a craft-protection link to <strong className="text-stone-900">{user?.email}</strong>. Please check it to continue your artisanal selection.
                   </p>
                 </div>
                 
