@@ -151,7 +151,7 @@ export default function CartPage() {
         
         <div className="hidden lg:block w-96 h-80 relative">
           <Image 
-            src="https://picsum.photos/seed/cart-full/800/600" 
+            src="/ROSE cart.jpeg" 
             alt="Artisanal Cart" 
             fill 
             className="object-contain" 
