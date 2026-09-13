@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, useRef, useEffect } from 'react';
@@ -35,7 +34,8 @@ import {
   Maximize,
   Move,
   ShieldAlert,
-  Star
+  Star,
+  Truck
 } from 'lucide-react';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
@@ -206,6 +206,7 @@ const productFormSchema = z.object({
   price: z.coerce.number().min(0, 'Retail Value must be at least 0.'),
   wholesalePrice: z.coerce.number().min(0, 'Wholesale Value must be at least 0.'),
   discountPercent: z.coerce.number().min(0).max(100).default(0),
+  shippingCost: z.coerce.number().min(0).default(0),
   availabilityStatus: z.enum(['In Stock', 'Out of Stock']),
   mainImage: z.string().min(1, 'Main Photo is required.'),
   subPhoto1: z.string().optional(),
@@ -274,6 +275,7 @@ export default function ProductsPage() {
         price: base?.price || 0,
         wholesalePrice: base?.wholesalePrice || 0,
         discountPercent: base?.discountPercent || 0,
+        shippingCost: base?.shippingCost || 0,
         availabilityStatus: base?.availabilityStatus || 'In Stock',
         imageUrls: [g.mainImage, ...g.subImages],
         imageHint: base?.imageHint || 'artisan chocolate',
@@ -319,6 +321,7 @@ export default function ProductsPage() {
       price: 0,
       wholesalePrice: 0,
       discountPercent: 0,
+      shippingCost: 0,
       availabilityStatus: 'In Stock',
       mainImage: '',
       subPhoto1: '',
@@ -356,6 +359,7 @@ export default function ProductsPage() {
         price: editingProduct.price,
         wholesalePrice: editingProduct.wholesalePrice,
         discountPercent: editingProduct.discountPercent || 0,
+        shippingCost: editingProduct.shippingCost || 0,
         availabilityStatus: editingProduct.availabilityStatus,
         mainImage: urls[0] || '',
         subPhoto1: urls[1] || '',
@@ -389,6 +393,7 @@ export default function ProductsPage() {
         price: product.price,
         wholesalePrice: product.wholesalePrice,
         discountPercent: product.discountPercent || 0,
+        shippingCost: product.shippingCost || 0,
         availabilityStatus: product.availabilityStatus,
         mainImage: urls[0] || '',
         subPhoto1: urls[1] || '',
@@ -520,13 +525,13 @@ export default function ProductsPage() {
       .finally(() => setIsArchiving(false));
   };
 
-  const PhotoSlot = ({ fieldName, label, required = false }: { fieldName: keyof ProductFormValues, label: string, required?: boolean }) => {
+  const PhotoSlot = ({ fieldName, label, required = false }: { fieldName: keyof GalleryFormValues, label: string, required?: boolean }) => {
     const value = form.watch(fieldName) as string;
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     return (
       <div className="space-y-2">
-        <Label className="uppercase text-[10px] font-black tracking-widest text-muted-foreground flex justify-between">
+        <Label className="uppercase text-[9px] font-black tracking-widest text-muted-foreground flex justify-between">
           {label} {required && <span className="text-primary">*</span>}
           {value && (
             <button type="button" onClick={() => form.setValue(fieldName, '', { shouldValidate: true })} className="text-destructive hover:text-destructive/80 flex items-center gap-1 transition-colors">
@@ -855,7 +860,7 @@ export default function ProductsPage() {
                      />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                     <FormField control={form.control} name="price" render={({ field }) => (
                       <FormItem>
                         <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground">Retail Value (₹)</FormLabel>
@@ -873,6 +878,13 @@ export default function ProductsPage() {
                     <FormField control={form.control} name="discountPercent" render={({ field }) => (
                       <FormItem>
                         <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground">Discount (%)</FormLabel>
+                        <FormControl><Input type="number" className="h-12 rounded-xl" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={form.control} name="shippingCost" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground flex items-center gap-2"><Truck className="h-3 w-3" /> Shipping Cost (₹)</FormLabel>
                         <FormControl><Input type="number" className="h-12 rounded-xl" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>

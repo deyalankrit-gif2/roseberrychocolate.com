@@ -188,6 +188,7 @@ export type Order = {
   customerName: string;
   orderDate: string;
   totalAmount: number;
+  shippingAmount?: number;
   products: {
     productId: string;
     quantity: number;
@@ -320,6 +321,7 @@ export type Product = {
   price: number;
   wholesalePrice: number;
   discountPercent: number;
+  shippingCost?: number;
   availabilityStatus: 'In Stock' | 'Out of Stock';
   imageUrls: string[];
   mainImage?: string;

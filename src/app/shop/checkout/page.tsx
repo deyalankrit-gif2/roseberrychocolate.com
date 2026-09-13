@@ -72,14 +72,17 @@ export default function CheckoutPage() {
   const totals = useMemo(() => {
     const originalAmount = cart.reduce((acc, item) => acc + (Number(item.price || 0) * item.quantity), 0);
     
-    const totalAmount = cart.reduce((acc, item) => {
+    const discountedSubtotal = cart.reduce((acc, item) => {
       const discount = Number(item.discountPercent || 0);
       const price = Number(item.price || 0);
       const effectivePrice = discount > 0 ? price * (1 - discount / 100) : price;
       return acc + (effectivePrice * item.quantity);
     }, 0);
 
-    const totalSavings = originalAmount - totalAmount;
+    const totalSavings = originalAmount - discountedSubtotal;
+    const totalShipping = cart.reduce((acc, item) => acc + (Number(item.shippingCost || 0) * item.quantity), 0);
+    
+    const totalAmount = discountedSubtotal + totalShipping;
     
     // Assuming price is inclusive of 18% GST
     const baseAmount = totalAmount / 1.18;
@@ -89,8 +92,10 @@ export default function CheckoutPage() {
 
     return {
       originalAmount,
+      discountedSubtotal,
       totalAmount,
       totalSavings,
+      totalShipping,
       baseAmount,
       cgst,
       sgst,
@@ -118,6 +123,7 @@ export default function CheckoutPage() {
       customerPhone: values.phone,
       orderDate: new Date().toISOString().split('T')[0],
       totalAmount: totals.totalAmount,
+      shippingAmount: totals.totalShipping,
       products: cart.map(item => ({ productId: item.id, quantity: item.quantity })),
       paymentStatus: 'Paid',
       deliveryStatus: 'New Order',
@@ -362,7 +368,11 @@ export default function CheckoutPage() {
                     </div>
                     <div className="pt-2 flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
                         <span>Artisan Shipping</span>
-                        <span className="text-primary">FREE</span>
+                        {totals.totalShipping > 0 ? (
+                          <span className="text-stone-300 tabular-nums">{formatINR(totals.totalShipping)}</span>
+                        ) : (
+                          <span className="text-primary">FREE</span>
+                        )}
                     </div>
                   </div>
                   <Separator className="bg-white/5" />

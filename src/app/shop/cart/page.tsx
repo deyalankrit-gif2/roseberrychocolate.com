@@ -73,7 +73,7 @@ export default function CartPage() {
   };
 
   const financialSummary = useMemo(() => {
-    if (cart.length === 0) return { originalSubtotal: 0, totalSavings: 0, discountedSubtotal: 0, promoDiscount: 0, grandTotal: 0 };
+    if (cart.length === 0) return { originalSubtotal: 0, totalSavings: 0, discountedSubtotal: 0, promoDiscount: 0, totalShipping: 0, grandTotal: 0 };
 
     const originalSubtotal = cart.reduce((acc, item) => acc + (Number(item.price || 0) * item.quantity), 0);
     
@@ -85,14 +85,17 @@ export default function CartPage() {
     }, 0);
 
     const totalSavings = originalSubtotal - discountedSubtotal;
+    const totalShipping = cart.reduce((acc, item) => acc + (Number(item.shippingCost || 0) * item.quantity), 0);
+    
     const promoDiscount = discountedSubtotal > 1000 ? 50 : 0;
-    const grandTotal = discountedSubtotal - promoDiscount;
+    const grandTotal = discountedSubtotal - promoDiscount + totalShipping;
 
     return {
       originalSubtotal,
       totalSavings,
       discountedSubtotal,
       promoDiscount,
+      totalShipping,
       grandTotal
     };
   }, [cart]);
@@ -241,7 +244,11 @@ export default function CartPage() {
                   )}
                   <div className="flex justify-between items-center text-stone-500 font-medium">
                     <span className="text-lg">Shipping</span>
-                    <span className="text-green-600 font-black uppercase text-xs tracking-widest bg-green-50 px-3 py-1 rounded-full">FREE</span>
+                    {financialSummary.totalShipping > 0 ? (
+                      <span className="text-stone-900 font-bold tabular-nums">{formatINR(financialSummary.totalShipping)}</span>
+                    ) : (
+                      <span className="text-green-600 font-black uppercase text-xs tracking-widest bg-green-50 px-3 py-1 rounded-full">FREE</span>
+                    )}
                   </div>
                   {financialSummary.promoDiscount > 0 && (
                     <div className="flex justify-between items-center text-stone-500 font-medium">
