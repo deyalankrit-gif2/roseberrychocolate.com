@@ -83,6 +83,12 @@
       "description": "Artisan truffle piece 6.",
       "imageUrl": "/truffle.jpeg",
       "imageHint": "chocolate half"
+    },
+    {
+      "id": "premium-cart-header",
+      "description": "Luxury chocolate shopping experience.",
+      "imageUrl": "https://picsum.photos/seed/luxury-cart-66/600/600",
+      "imageHint": "luxury shopping"
     }
   ]
 }

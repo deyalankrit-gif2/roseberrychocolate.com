@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -25,11 +26,14 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { formatINR } from '@/lib/currency';
 import { useUser } from '@/firebase';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function CartPage() {
   const [cart, setCart] = useState<any[]>([]);
   const [isClient, setIsClient] = useState(false);
   const { user } = useUser();
+
+  const cartHeaderImage = PlaceHolderImages.find(img => img.id === 'premium-cart-header');
 
   useEffect(() => {
     setIsClient(true);
@@ -122,11 +126,11 @@ export default function CartPage() {
         <div className="flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
            <div className="w-32 h-32 md:w-48 md:h-48 relative rounded-full overflow-hidden bg-rose-50 shadow-inner">
               <Image 
-                src="https://picsum.photos/seed/delivery-cart/400/400" 
-                alt="Delivery Interaction" 
+                src={cartHeaderImage?.imageUrl || "https://picsum.photos/seed/luxury-cart-66/600/600"} 
+                alt={cartHeaderImage?.description || "Your Luxury Selection"} 
                 fill 
                 className="object-cover" 
-                data-ai-hint="delivery illustration"
+                data-ai-hint={cartHeaderImage?.imageHint || "luxury shopping"}
               />
            </div>
            <div className="space-y-3">
