@@ -64,8 +64,9 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
   const [isVerifying, setIsVerifying] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
-  // Tracks whether we're mounted on the client, so the recaptcha portal
-  // only tries to render into document.body after hydration.
+  const [resendTimer, setResendTimer] = useState(0);
+  
+  // Tracks whether we're mounted on the client
   const [isMounted, setIsMounted] = useState(false);
   
   const auth = useAuth();
@@ -73,14 +74,22 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
   const recaptchaVerifier = useRef<RecaptchaVerifier | null>(null);
-  // Hard lock (ref, not state) to prevent concurrent handleSendOtp calls.
-  // Refs update instantly, unlike state, so this reliably blocks a fast
-  // double-click/tap from racing two renders into the same container.
   const isSendingOtpRef = useRef(false);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  // Cooldown timer effect
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (resendTimer > 0) {
+      interval = setInterval(() => {
+        setResendTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [resendTimer]);
 
   // Clean up reCAPTCHA on unmount or close
   const cleanupRecaptcha = () => {
@@ -101,7 +110,6 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
   const initRecaptcha = async () => {
     if (!auth) return null;
     
-    // Check if already initialized to avoid "already rendered" error
     if (recaptchaVerifier.current) {
       return recaptchaVerifier.current;
     }
@@ -109,15 +117,12 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     const container = document.getElementById('recaptcha-container');
     if (!container) return null;
     
-    // Clear any leftover content in the container
     container.innerHTML = '';
     
     try {
       const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
         size: 'invisible',
-        callback: () => {
-          // reCAPTCHA solved
-        },
+        callback: () => {},
         'expired-callback': () => {
           cleanupRecaptcha();
         }
@@ -152,7 +157,6 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     }
   }, [isOpen]);
 
-  // Clean up when switching away from mobile method
   useEffect(() => {
     if (method !== 'mobile') {
       cleanupRecaptcha();
@@ -251,10 +255,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
   const handleSendOtp = async () => {
     if (!auth) return;
 
-    // Hard guard: if a send is already in flight (e.g. user double-tapped
-    // "Send OTP" / "Resend OTP" before the button visually disabled),
-    // bail out immediately instead of racing a second recaptcha render.
-    if (isSendingOtpRef.current) {
+    if (isSendingOtpRef.current || resendTimer > 0) {
       return;
     }
 
@@ -268,7 +269,6 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     setIsLoading(true);
     
     try {
-      // Re-init verifier explicitly on send to handle any DOM glitches
       cleanupRecaptcha();
       const verifier = await initRecaptcha();
 
@@ -280,6 +280,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
       const result = await signInWithPhoneNumber(auth, cleanPhone, verifier);
       setConfirmationResult(result);
       setView('verify-otp');
+      setResendTimer(60); // Start 60s cooldown
       toast({ title: "OTP Sent", description: "A verification code is on its way to your mobile." });
     } catch (error: any) {
       handleAuthError(error);
@@ -369,7 +370,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     } else if (code === 'auth/invalid-email') {
       message = "Please enter a valid email address.";
     } else if (code === 'auth/too-many-requests') {
-      message = "Too many verification attempts. Please wait and try again.";
+      message = "Too many verification attempts. To bypass standard limits for testing, please add this phone number to the 'Whitelisted Test Numbers' in your Firebase Console.";
     } else if (code === 'auth/invalid-phone-number') {
       message = "Please enter a valid mobile number with country code.";
     } else if (code === 'auth/code-expired') {
@@ -387,17 +388,6 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
 
   return (
     <>
-      {/*
-        The reCAPTCHA container is rendered through a portal directly into
-        document.body, OUTSIDE the Dialog's DOM tree. Radix's DialogContent
-        applies a CSS transform to its wrapper for open/close animations,
-        and any `position: fixed` element nested inside a transformed
-        ancestor gets positioned relative to that ancestor instead of the
-        viewport. That's what caused the invisible reCAPTCHA badge to
-        render in the wrong place / look glitchy. Portaling it to <body>
-        sidesteps the transform entirely so it behaves like a normal
-        fixed-position element again.
-      */}
       {isMounted && createPortal(
         <div
           id="recaptcha-container"
@@ -505,8 +495,8 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
                     </div>
                   )}
                 </div>
-                <Button type="submit" disabled={isLoading} className="w-full h-14 text-lg font-bold rounded-2xl shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 text-white">
-                  {isLoading ? <Loader2 className="animate-spin" /> : <><ShieldCheck className="mr-2 h-5 w-5" /> {method === 'email' ? 'Enter Boutique' : 'Send OTP'}</>}
+                <Button type="submit" disabled={isLoading || (method === 'mobile' && resendTimer > 0)} className="w-full h-14 text-lg font-bold rounded-2xl shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 text-white">
+                  {isLoading ? <Loader2 className="animate-spin" /> : <><ShieldCheck className="mr-2 h-5 w-5" /> {method === 'email' ? 'Enter Boutique' : resendTimer > 0 ? `Wait ${resendTimer}s` : 'Send OTP'}</>}
                 </Button>
                 <p className="text-center text-[10px] text-stone-400 font-bold uppercase tracking-widest">
                   New to Roseberry? <button type="button" onClick={() => setView('sign-up')} className="text-primary hover:underline">Create Account</button>
@@ -580,8 +570,8 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
                     </div>
                   )}
                 </div>
-                <Button type="submit" disabled={isLoading} className="w-full h-14 text-lg font-bold rounded-2xl shadow-xl shadow-primary/20">
-                  {isLoading ? <Loader2 className="animate-spin" /> : <><Sparkles className="mr-2 h-5 w-5" /> {method === 'email' ? 'Join Collection' : 'Verify Mobile'}</>}
+                <Button type="submit" disabled={isLoading || (method === 'mobile' && resendTimer > 0)} className="w-full h-14 text-lg font-bold rounded-2xl shadow-xl shadow-primary/20">
+                  {isLoading ? <Loader2 className="animate-spin" /> : <><Sparkles className="mr-2 h-5 w-5" /> {method === 'email' ? 'Join Collection' : resendTimer > 0 ? `Wait ${resendTimer}s` : 'Verify Mobile'}</>}
                 </Button>
                 <p className="text-center text-[10px] text-stone-400 font-bold uppercase tracking-widest">
                   Already registered? <button type="button" onClick={() => setView('sign-in')} className="text-primary hover:underline">Sign In</button>
@@ -618,7 +608,14 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
                      {isLoading ? <Loader2 className="animate-spin" /> : "Verify & Enter"}
                    </Button>
                    <div className="flex justify-between items-center px-2">
-                     <button type="button" onClick={handleSendOtp} disabled={isLoading} className="text-[10px] font-black uppercase tracking-widest text-primary hover:underline disabled:opacity-50 disabled:pointer-events-none">Resend OTP</button>
+                     <button 
+                      type="button" 
+                      onClick={handleSendOtp} 
+                      disabled={isLoading || resendTimer > 0} 
+                      className="text-[10px] font-black uppercase tracking-widest text-primary hover:underline disabled:opacity-50 disabled:pointer-events-none"
+                     >
+                       {resendTimer > 0 ? `Resend in ${resendTimer}s` : "Resend OTP"}
+                     </button>
                      <button type="button" onClick={() => setView('sign-in')} className="text-[10px] font-black uppercase tracking-widest text-stone-400 hover:text-stone-600">Change Number</button>
                    </div>
                  </div>
