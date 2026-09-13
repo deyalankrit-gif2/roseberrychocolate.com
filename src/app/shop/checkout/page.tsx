@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, CreditCard, Lock, Sparkles, MapPin, ShieldCheck, Phone, Info, Globe } from 'lucide-react';
+import { Loader2, CreditCard, Lock, Sparkles, MapPin, ShieldCheck, Phone, Info, Globe, ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
 import Image from 'next/image';
@@ -21,6 +21,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { formatINR } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 const checkoutSchema = z.object({
   name: z.string().min(2, 'Full name is required'),
@@ -30,9 +31,10 @@ const checkoutSchema = z.object({
   city: z.string().min(2, 'City is required'),
   state: z.string().min(2, 'State is required'),
   zip: z.string().min(6, 'Valid pincode required'),
-  cardNumber: z.string().min(16, 'Card number must be 16 digits').max(16),
-  expiry: z.string().regex(/^(0[1-9]|1[0-2])\/\d{2}$/, 'Expiry must be MM/YY'),
-  cvv: z.string().min(3, 'Required').max(3),
+  paymentMethod: z.enum(['online', 'cod']).default('online'),
+  cardNumber: z.string().optional(),
+  expiry: z.string().optional(),
+  cvv: z.string().optional(),
 });
 
 const INDIAN_STATES = [
@@ -57,6 +59,7 @@ export default function CheckoutPage() {
       city: '',
       state: 'West Bengal',
       zip: '',
+      paymentMethod: 'online',
       cardNumber: '',
       expiry: '',
       cvv: '',
@@ -64,6 +67,7 @@ export default function CheckoutPage() {
   });
 
   const selectedState = form.watch('state');
+  const selectedPaymentMethod = form.watch('paymentMethod');
 
   useEffect(() => {
     setIsClient(true);
@@ -142,8 +146,6 @@ export default function CheckoutPage() {
     setIsLoading(true);
     
     const orderId = `ORD-WEB-${Date.now().toString().slice(-4)}`;
-    
-    // Determine Intra-state vs Inter-state (assuming workshop is in West Bengal)
     const isIntraState = values.state === "West Bengal";
 
     const newOrder = {
@@ -159,13 +161,14 @@ export default function CheckoutPage() {
       sgstAmount: isIntraState ? totals.totalGst / 2 : 0,
       igstAmount: isIntraState ? 0 : totals.totalGst,
       hasDistanceBasedShipping: totals.hasDistanceBased,
+      paymentMethod: values.paymentMethod,
       products: cart.map(item => ({ 
         productId: item.id, 
         quantity: item.quantity,
         appliedGstRate: item.gstRate || 18,
         appliedHsn: item.hsnCode || '1806'
       })),
-      paymentStatus: 'Paid',
+      paymentStatus: values.paymentMethod === 'cod' ? 'Pending' : 'Paid',
       deliveryStatus: 'New Order',
       history: [{
         status: 'New Order',
@@ -229,6 +232,12 @@ export default function CheckoutPage() {
 
   const isIntraState = selectedState === "West Bengal";
 
+  const LogoBox = ({ children, className }: { children: React.ReactNode, className?: string }) => (
+    <div className={cn("bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 flex items-center justify-center min-w-[65px] h-10 shadow-sm transition-transform hover:scale-105", className)}>
+      {children}
+    </div>
+  );
+
   return (
     <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-1000">
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-stone-200 pb-10">
@@ -247,7 +256,7 @@ export default function CheckoutPage() {
           <div className="lg:col-span-7 space-y-12">
             <div className="space-y-8">
               <h2 className="text-2xl font-bold font-headline flex items-center gap-4 text-stone-800">
-                <span className="bg-primary text-white h-10 w-10 rounded-2xl flex items-center justify-center text-sm font-sans shadow-lg shadow-primary/20">01</span>
+                <span className="bg-stone-900 text-white h-10 w-10 rounded-2xl flex items-center justify-center text-sm font-sans shadow-lg shadow-stone-900/20">01</span>
                 Destination Details
               </h2>
               <Card className="border-stone-100 shadow-xl rounded-[2rem] bg-white overflow-hidden">
@@ -329,42 +338,88 @@ export default function CheckoutPage() {
                 <span className="bg-stone-900 text-white h-10 w-10 rounded-2xl flex items-center justify-center text-sm font-sans shadow-lg shadow-stone-900/20">02</span>
                 Payment Instrument
               </h2>
-              <Card className="border-stone-100 shadow-xl rounded-[2rem] bg-white overflow-hidden">
-                <div className="bg-stone-50 p-6 border-b border-stone-100 flex justify-between items-center">
-                    <div className="flex items-center gap-3 text-sm font-bold text-stone-700">
-                        <CreditCard className="h-5 w-5 text-stone-400" /> Card Payment
-                    </div>
-                    <div className="flex gap-2 opacity-30 grayscale hover:grayscale-0 transition-all duration-500 cursor-default">
-                        <div className="bg-blue-600 text-[7px] text-white font-black p-1.5 rounded uppercase tracking-tighter">VISA</div>
-                        <div className="bg-orange-600 text-[7px] text-white font-black p-1.5 rounded uppercase tracking-tighter">MASTER</div>
-                    </div>
-                </div>
-                <CardContent className="p-10 space-y-6">
-                   <FormField control={form.control} name="cardNumber" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-stone-400 uppercase text-[9px] tracking-[0.3em] font-black">Card Number</FormLabel>
-                      <FormControl><Input placeholder="•••• •••• •••• ••••" className="rounded-xl h-12 text-center tracking-[0.4em] font-mono text-lg focus:ring-primary/20" maxLength={16} {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                  <div className="grid grid-cols-2 gap-6">
-                     <FormField control={form.control} name="expiry" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-stone-400 uppercase text-[9px] tracking-[0.3em] font-black">Expiry Date</FormLabel>
-                        <FormControl><Input placeholder="MM / YY" className="rounded-xl h-12 text-center focus:ring-primary/20" maxLength={5} {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )} />
-                     <FormField control={form.control} name="cvv" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-stone-400 uppercase text-[9px] tracking-[0.3em] font-black">Security Code</FormLabel>
-                        <FormControl><Input type="password" placeholder="•••" className="rounded-xl h-12 text-center focus:ring-primary/20" maxLength={3} {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )} />
-                  </div>
-                </CardContent>
-              </Card>
+              
+              <FormField
+                control={form.control}
+                name="paymentMethod"
+                render={({ field }) => (
+                  <FormItem className="space-y-6">
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="space-y-6"
+                      >
+                        {/* Secure Online Payment Card */}
+                        <div 
+                          className={cn(
+                            "rounded-[2.5rem] border-2 transition-all duration-300 p-8 md:p-10 cursor-pointer shadow-sm group",
+                            field.value === 'online' ? "bg-stone-50/50 border-primary shadow-xl" : "bg-white border-stone-100"
+                          )}
+                          onClick={() => field.onChange('online')}
+                        >
+                          <div className="flex items-start gap-6">
+                            <div className="pt-1.5">
+                              <RadioGroupItem value="online" id="online" />
+                            </div>
+                            <div className="flex-1 space-y-8">
+                              <div className="space-y-1.5">
+                                <div className="flex items-center gap-3">
+                                  <ShieldCheck className={cn("h-7 w-7 transition-colors", field.value === 'online' ? "text-primary" : "text-stone-300")} />
+                                  <Label htmlFor="online" className="text-2xl font-bold font-headline text-stone-900 cursor-pointer leading-none">Secure Online Payment</Label>
+                                </div>
+                                <p className="text-sm text-stone-500 font-light italic">Your payment is 100% secure and encrypted.</p>
+                              </div>
+
+                              <div className="flex flex-col md:flex-row md:items-center gap-4">
+                                <div className="flex flex-wrap gap-2.5">
+                                  <LogoBox><span className="text-[10px] font-black text-blue-600 tracking-tight">UPI</span></LogoBox>
+                                  <LogoBox><span className="text-[10px] font-black text-stone-900 tracking-tight">G Pay</span></LogoBox>
+                                  <LogoBox><span className="text-[10px] font-black text-purple-600 tracking-tight">PhonePe</span></LogoBox>
+                                  <LogoBox><span className="text-[10px] font-black text-sky-500 tracking-tight">Paytm</span></LogoBox>
+                                </div>
+                                <div className="hidden md:block w-px h-8 bg-stone-200 mx-1" />
+                                <div className="flex flex-wrap gap-2.5">
+                                  <LogoBox><span className="text-[10px] font-black text-blue-800 tracking-tight">VISA</span></LogoBox>
+                                  <LogoBox><span className="text-[10px] font-black text-orange-600 tracking-tight">MCard</span></LogoBox>
+                                  <LogoBox><span className="text-[10px] font-black text-blue-700 tracking-tight">RuPay</span></LogoBox>
+                                  <LogoBox><span className="text-[10px] font-black text-stone-500 tracking-tight">Net Bank</span></LogoBox>
+                                </div>
+                              </div>
+
+                              <p className="text-[11px] font-black uppercase tracking-[0.2em] text-stone-400">
+                                UPI  |  Credit & Debit Cards  |  Net Banking  |  Wallets  |  and more
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Cash on Delivery Card */}
+                        <div 
+                          className={cn(
+                            "rounded-[2.5rem] border-2 transition-all duration-300 p-8 md:p-10 cursor-pointer shadow-sm group",
+                            field.value === 'cod' ? "bg-stone-50/50 border-primary shadow-xl" : "bg-white border-stone-100"
+                          )}
+                          onClick={() => field.onChange('cod')}
+                        >
+                          <div className="flex items-start gap-6">
+                            <div className="pt-1.5">
+                              <RadioGroupItem value="cod" id="cod" />
+                            </div>
+                            <div className="flex-1 space-y-1.5">
+                              <div className="flex items-center gap-3">
+                                <span className="text-2xl drop-shadow-sm">💵</span>
+                                <Label htmlFor="cod" className="text-2xl font-bold font-headline text-stone-900 cursor-pointer leading-none">Cash on Delivery (COD)</Label>
+                              </div>
+                              <p className="text-sm text-stone-500 font-light italic">Pay in cash at the time of delivery.</p>
+                            </div>
+                          </div>
+                        </div>
+                      </RadioGroup>
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
             </div>
           </div>
 
