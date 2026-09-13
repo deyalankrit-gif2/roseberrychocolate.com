@@ -10,11 +10,23 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, CreditCard, Lock, Sparkles, MapPin, ShieldCheck, Phone, Info, Globe, ChevronDown } from 'lucide-react';
+import { 
+  Loader2, 
+  CreditCard, 
+  Lock, 
+  Sparkles, 
+  MapPin, 
+  ShieldCheck, 
+  Phone, 
+  Info, 
+  Globe, 
+  ChevronDown,
+  Banknote
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
 import Image from 'next/image';
-import { useFirestore } from '@/firebase';
+import { useFirestore, useDoc } from '@/firebase';
 import { collection, doc, setDoc, query, where, getDocs, updateDoc } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -22,6 +34,7 @@ import { formatINR } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
 
 const checkoutSchema = z.object({
   name: z.string().min(2, 'Full name is required'),
@@ -40,6 +53,12 @@ const checkoutSchema = z.object({
 const INDIAN_STATES = [
   "West Bengal", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
 ].sort();
+
+const LogoBox = ({ children, className }: { children: React.ReactNode, className?: string }) => (
+  <div className={cn("bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 flex items-center justify-center min-w-[65px] h-10 shadow-sm transition-transform hover:scale-105", className)}>
+    {children}
+  </div>
+);
 
 export default function CheckoutPage() {
   const [cart, setCart] = useState<any[]>([]);
@@ -68,6 +87,15 @@ export default function CheckoutPage() {
 
   const selectedState = form.watch('state');
   const selectedPaymentMethod = form.watch('paymentMethod');
+
+  // Fetch Payment Settings to make icons dynamic
+  const settingsRef = useMemo(() => (firestore ? doc(firestore, 'settings', 'payment') : null), [firestore]);
+  const { data: paymentSettings } = useDoc<any>(settingsRef as any);
+
+  const isMethodEnabled = (methodId: string) => {
+    if (!paymentSettings) return true; // Default to true if settings don't exist yet
+    return paymentSettings.methods?.[methodId]?.enabled !== false;
+  };
 
   useEffect(() => {
     setIsClient(true);
@@ -232,12 +260,6 @@ export default function CheckoutPage() {
 
   const isIntraState = selectedState === "West Bengal";
 
-  const LogoBox = ({ children, className }: { children: React.ReactNode, className?: string }) => (
-    <div className={cn("bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 flex items-center justify-center min-w-[65px] h-10 shadow-sm transition-transform hover:scale-105", className)}>
-      {children}
-    </div>
-  );
-
   return (
     <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-1000">
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-stone-200 pb-10">
@@ -373,22 +395,40 @@ export default function CheckoutPage() {
 
                               <div className="flex flex-col md:flex-row md:items-center gap-4">
                                 <div className="flex flex-wrap gap-2.5">
-                                  <LogoBox><span className="text-[10px] font-black text-blue-600 tracking-tight">UPI</span></LogoBox>
-                                  <LogoBox><span className="text-[10px] font-black text-stone-900 tracking-tight">G Pay</span></LogoBox>
-                                  <LogoBox><span className="text-[10px] font-black text-purple-600 tracking-tight">PhonePe</span></LogoBox>
-                                  <LogoBox><span className="text-[10px] font-black text-sky-500 tracking-tight">Paytm</span></LogoBox>
+                                  {isMethodEnabled('upi') && (
+                                    <>
+                                      <LogoBox><span className="text-[10px] font-black text-blue-600 tracking-tight">UPI</span></LogoBox>
+                                      <LogoBox><span className="text-[10px] font-black text-stone-900 tracking-tight">G Pay</span></LogoBox>
+                                      <LogoBox><span className="text-[10px] font-black text-purple-600 tracking-tight">PhonePe</span></LogoBox>
+                                      <LogoBox><span className="text-[10px] font-black text-sky-500 tracking-tight">Paytm</span></LogoBox>
+                                    </>
+                                  )}
                                 </div>
-                                <div className="hidden md:block w-px h-8 bg-stone-200 mx-1" />
+                                {isMethodEnabled('upi') && (isMethodEnabled('creditCard') || isMethodEnabled('debitCard') || isMethodEnabled('netBanking')) && (
+                                  <div className="hidden md:block w-px h-8 bg-stone-200 mx-1" />
+                                )}
                                 <div className="flex flex-wrap gap-2.5">
-                                  <LogoBox><span className="text-[10px] font-black text-blue-800 tracking-tight">VISA</span></LogoBox>
-                                  <LogoBox><span className="text-[10px] font-black text-orange-600 tracking-tight">MCard</span></LogoBox>
-                                  <LogoBox><span className="text-[10px] font-black text-blue-700 tracking-tight">RuPay</span></LogoBox>
-                                  <LogoBox><span className="text-[10px] font-black text-stone-500 tracking-tight">Net Bank</span></LogoBox>
+                                  {(isMethodEnabled('creditCard') || isMethodEnabled('debitCard')) && (
+                                    <>
+                                      <LogoBox><span className="text-[10px] font-black text-blue-800 tracking-tight">VISA</span></LogoBox>
+                                      <LogoBox><span className="text-[10px] font-black text-orange-600 tracking-tight">MCard</span></LogoBox>
+                                      <LogoBox><span className="text-[10px] font-black text-blue-700 tracking-tight">RuPay</span></LogoBox>
+                                    </>
+                                  )}
+                                  {isMethodEnabled('netBanking') && (
+                                    <LogoBox><span className="text-[10px] font-black text-stone-500 tracking-tight">Net Bank</span></LogoBox>
+                                  )}
                                 </div>
                               </div>
 
                               <p className="text-[11px] font-black uppercase tracking-[0.2em] text-stone-400">
-                                UPI  |  Credit & Debit Cards  |  Net Banking  |  Wallets  |  and more
+                                {isMethodEnabled('upi') && "UPI"}
+                                {isMethodEnabled('upi') && (isMethodEnabled('creditCard') || isMethodEnabled('debitCard')) && "  |  "}
+                                {(isMethodEnabled('creditCard') || isMethodEnabled('debitCard')) && "Credit & Debit Cards"}
+                                {((isMethodEnabled('creditCard') || isMethodEnabled('debitCard')) && isMethodEnabled('netBanking')) && "  |  "}
+                                {isMethodEnabled('netBanking') && "Net Banking"}
+                                {isMethodEnabled('wallets') && "  |  Wallets"}
+                                {"  |  and more"}
                               </p>
                             </div>
                           </div>
@@ -408,7 +448,7 @@ export default function CheckoutPage() {
                             </div>
                             <div className="flex-1 space-y-1.5">
                               <div className="flex items-center gap-3">
-                                <span className="text-2xl drop-shadow-sm">💵</span>
+                                <Banknote className={cn("h-7 w-7 transition-colors", field.value === 'cod' ? "text-primary" : "text-stone-300")} />
                                 <Label htmlFor="cod" className="text-2xl font-bold font-headline text-stone-900 cursor-pointer leading-none">Cash on Delivery (COD)</Label>
                               </div>
                               <p className="text-sm text-stone-500 font-light italic">Pay in cash at the time of delivery.</p>
