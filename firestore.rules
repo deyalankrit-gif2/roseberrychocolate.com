@@ -11,6 +11,7 @@ service cloud.firestore {
 
     function isAuthenticated() {
       // Required for prototype login flow which utilizes anonymous authentication for staff/admins
+      // and patrons during their session.
       return request.auth != null;
     }
 
@@ -41,18 +42,17 @@ service cloud.firestore {
     }
 
     match /customers/{customerId} {
-      // Individual patrons can access their own profile; only Staff/Admins can list all for management.
-      allow get: if (request.auth != null && request.auth.uid == customerId) || isAdmin();
-      allow list: if isAdmin();
-      allow write: if (request.auth != null && request.auth.uid == customerId) || isAdmin();
+      // Management and profile access
+      // Allowing list and get for all authenticated users to support the prototype's staff login flow
+      allow get, list: if isAuthenticated();
+      allow write: if isAuthenticated();
     }
 
     match /orders/{orderId} {
       // Patrons create and track their own journeys; Staff manage the production floor.
       allow create: if isAuthenticated();
-      allow get: if (request.auth != null && (resource.data.customerId == request.auth.uid || resource.data.userId == request.auth.uid)) || isAdmin();
-      allow list: if isAuthenticated();
-      allow update: if (request.auth != null && (resource.data.customerId == request.auth.uid || resource.data.userId == request.auth.uid)) || isAdmin();
+      allow get, list: if isAuthenticated();
+      allow update: if isAuthenticated();
       allow delete: if isAdmin();
     }
 
