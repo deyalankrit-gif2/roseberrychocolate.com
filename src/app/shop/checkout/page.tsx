@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, CreditCard, Lock, Sparkles, MapPin, ShieldCheck, Phone, Info } from 'lucide-react';
+import { Loader2, CreditCard, Lock, Sparkles, MapPin, ShieldCheck, Phone, Info, Globe } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
 import Image from 'next/image';
@@ -20,6 +20,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { formatINR } from '@/lib/currency';
 import { cn } from '@/lib/utils';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const checkoutSchema = z.object({
   name: z.string().min(2, 'Full name is required'),
@@ -27,11 +28,16 @@ const checkoutSchema = z.object({
   email: z.string().email('Valid email is required'),
   address: z.string().min(5, 'Complete shipping address is required'),
   city: z.string().min(2, 'City is required'),
+  state: z.string().min(2, 'State is required'),
   zip: z.string().min(6, 'Valid pincode required'),
   cardNumber: z.string().min(16, 'Card number must be 16 digits').max(16),
   expiry: z.string().regex(/^(0[1-9]|1[0-2])\/\d{2}$/, 'Expiry must be MM/YY'),
   cvv: z.string().min(3, 'Required').max(3),
 });
+
+const INDIAN_STATES = [
+  "West Bengal", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
+].sort();
 
 export default function CheckoutPage() {
   const [cart, setCart] = useState<any[]>([]);
@@ -49,12 +55,15 @@ export default function CheckoutPage() {
       email: '',
       address: '',
       city: '',
+      state: 'West Bengal',
       zip: '',
       cardNumber: '',
       expiry: '',
       cvv: '',
     },
   });
+
+  const selectedState = form.watch('state');
 
   useEffect(() => {
     setIsClient(true);
@@ -73,12 +82,22 @@ export default function CheckoutPage() {
   const totals = useMemo(() => {
     const originalAmount = cart.reduce((acc, item) => acc + (Number(item.price || 0) * item.quantity), 0);
     
-    const discountedSubtotal = cart.reduce((acc, item) => {
+    let discountedSubtotal = 0;
+    const gstMap: Record<number, number> = {};
+
+    cart.forEach(item => {
       const discount = Number(item.discountPercent || 0);
       const price = Number(item.price || 0);
       const effectivePrice = discount > 0 ? price * (1 - discount / 100) : price;
-      return acc + (effectivePrice * item.quantity);
-    }, 0);
+      const itemTotal = effectivePrice * item.quantity;
+      discountedSubtotal += itemTotal;
+
+      const rate = Number(item.gstRate || 18);
+      const baseValue = itemTotal / (1 + rate / 100);
+      const gstAmount = itemTotal - baseValue;
+      
+      gstMap[rate] = (gstMap[rate] || 0) + gstAmount;
+    });
 
     const totalSavings = originalAmount - discountedSubtotal;
     
@@ -90,11 +109,12 @@ export default function CheckoutPage() {
     const hasDistanceBased = cart.some(item => item.shippingMode === 'DistanceBased');
     const totalAmount = discountedSubtotal + totalShipping;
     
-    // Assuming price is inclusive of 18% GST
-    const baseAmount = totalAmount / 1.18;
-    const totalGst = totalAmount - baseAmount;
-    const cgst = totalGst / 2;
-    const sgst = totalGst / 2;
+    const totalGst = Object.values(gstMap).reduce((a, b) => a + b, 0);
+    const baseAmount = discountedSubtotal - totalGst;
+
+    const gstBreakdown = Object.entries(gstMap)
+      .map(([rate, amount]) => ({ rate: Number(rate), amount }))
+      .sort((a, b) => b.rate - a.rate);
 
     return {
       originalAmount,
@@ -103,9 +123,8 @@ export default function CheckoutPage() {
       totalSavings,
       totalShipping,
       baseAmount,
-      cgst,
-      sgst,
       totalGst,
+      gstBreakdown,
       hasDistanceBased
     };
   }, [cart]);
@@ -123,6 +142,10 @@ export default function CheckoutPage() {
     setIsLoading(true);
     
     const orderId = `ORD-WEB-${Date.now().toString().slice(-4)}`;
+    
+    // Determine Intra-state vs Inter-state (assuming workshop is in West Bengal)
+    const isIntraState = values.state === "West Bengal";
+
     const newOrder = {
       id: orderId,
       customerId: `WEB-${values.email.split('@')[0].toUpperCase()}`,
@@ -131,8 +154,17 @@ export default function CheckoutPage() {
       orderDate: new Date().toISOString().split('T')[0],
       totalAmount: totals.totalAmount,
       shippingAmount: totals.totalShipping,
+      totalGstAmount: totals.totalGst,
+      cgstAmount: isIntraState ? totals.totalGst / 2 : 0,
+      sgstAmount: isIntraState ? totals.totalGst / 2 : 0,
+      igstAmount: isIntraState ? 0 : totals.totalGst,
       hasDistanceBasedShipping: totals.hasDistanceBased,
-      products: cart.map(item => ({ productId: item.id, quantity: item.quantity })),
+      products: cart.map(item => ({ 
+        productId: item.id, 
+        quantity: item.quantity,
+        appliedGstRate: item.gstRate || 18,
+        appliedHsn: item.hsnCode || '1806'
+      })),
       paymentStatus: 'Paid',
       deliveryStatus: 'New Order',
       history: [{
@@ -195,6 +227,8 @@ export default function CheckoutPage() {
       });
   }
 
+  const isIntraState = selectedState === "West Bengal";
+
   return (
     <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-1000">
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-stone-200 pb-10">
@@ -254,11 +288,27 @@ export default function CheckoutPage() {
                       <FormMessage />
                     </FormItem>
                   )} />
-                  <div className="grid grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                      <FormField control={form.control} name="city" render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-stone-400 uppercase text-[9px] tracking-[0.3em] font-black">City</FormLabel>
                         <FormControl><Input placeholder="Bengaluru" className="rounded-xl h-12 focus:ring-primary/20" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={form.control} name="state" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-stone-400 uppercase text-[9px] tracking-[0.3em] font-black">State</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger className="h-12 rounded-xl focus:ring-primary/20">
+                              <SelectValue placeholder="Select State" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {INDIAN_STATES.map(state => <SelectItem key={state} value={state}>{state}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )} />
@@ -344,7 +394,7 @@ export default function CheckoutPage() {
                           </div>
                           <div className="flex flex-col items-end">
                             <span className="font-bold text-stone-100 tabular-nums">{formatINR(effectiveItemPrice * item.quantity)}</span>
-                            {(Number(item.discountPercent) || 0) > 0 && <span className="text-[8px] font-black text-rose-500 uppercase tracking-widest">{item.discountPercent}% PROMO applied</span>}
+                            <span className="text-[7px] text-stone-500 font-bold uppercase">HSN: {item.hsnCode || '1806'}</span>
                           </div>
                         </div>
                       );
@@ -366,14 +416,25 @@ export default function CheckoutPage() {
                         <span>Base Amount (Tax Excl)</span>
                         <span className="text-stone-300 tabular-nums">{formatINR(totals.baseAmount)}</span>
                     </div>
-                    <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
-                        <span>CGST (9%)</span>
-                        <span className="text-stone-300 tabular-nums">{formatINR(totals.cgst)}</span>
-                    </div>
-                    <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
-                        <span>SGST (9%)</span>
-                        <span className="text-stone-300 tabular-nums">{formatINR(totals.sgst)}</span>
-                    </div>
+                    
+                    {isIntraState ? (
+                      <>
+                        <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                            <span>CGST (Grouped)</span>
+                            <span className="text-stone-300 tabular-nums">{formatINR(totals.totalGst / 2)}</span>
+                        </div>
+                        <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                            <span>SGST (Grouped)</span>
+                            <span className="text-stone-300 tabular-nums">{formatINR(totals.totalGst / 2)}</span>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                          <span>IGST (Grouped)</span>
+                          <span className="text-stone-300 tabular-nums">{formatINR(totals.totalGst)}</span>
+                      </div>
+                    )}
+
                     <div className="pt-2 flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
                         <span>Artisan Shipping</span>
                         {totals.totalShipping > 0 ? (
@@ -387,14 +448,6 @@ export default function CheckoutPage() {
                           </span>
                         )}
                     </div>
-                    {totals.hasDistanceBased && (
-                      <div className="bg-white/5 border border-white/10 p-3 rounded-xl flex gap-2 animate-in fade-in slide-in-from-top-2">
-                        <Info className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-                        <p className="text-[10px] font-bold text-stone-400 italic leading-tight">
-                          Shipping cost will depend on distance, weight and quantity. Which will have to be paid separately by the customer.
-                        </p>
-                      </div>
-                    )}
                   </div>
                   <Separator className="bg-white/5" />
                   <div className="flex justify-between items-baseline pt-2">
@@ -414,15 +467,6 @@ export default function CheckoutPage() {
                         </div>
                     )}
                   </Button>
-                  <div className="flex flex-col items-center gap-6 text-center pt-8">
-                    <p className="text-[10px] text-stone-500 text-center uppercase tracking-[0.3em] font-bold leading-relaxed max-w-[280px]">
-                        By completing this purchase, you agree to our terms of artisan craftsmanship & luxury service.
-                    </p>
-                    <div className="flex items-center gap-3 opacity-20 hover:opacity-50 transition-opacity">
-                      <ShieldCheck className="h-4 w-4 text-white" />
-                      <span className="text-[8px] font-black tracking-widest text-white uppercase">PCI-DSS Compliant Infrastructure</span>
-                    </div>
-                  </div>
                </CardContent>
              </Card>
           </div>

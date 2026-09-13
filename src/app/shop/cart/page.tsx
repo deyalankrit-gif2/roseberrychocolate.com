@@ -74,16 +74,36 @@ export default function CartPage() {
   };
 
   const financialSummary = useMemo(() => {
-    if (cart.length === 0) return { originalSubtotal: 0, totalSavings: 0, discountedSubtotal: 0, promoDiscount: 0, totalShipping: 0, grandTotal: 0, hasDistanceBased: false };
+    if (cart.length === 0) return { 
+      originalSubtotal: 0, 
+      totalSavings: 0, 
+      discountedSubtotal: 0, 
+      promoDiscount: 0, 
+      totalShipping: 0, 
+      grandTotal: 0, 
+      hasDistanceBased: false,
+      gstBreakdown: [] as { rate: number; amount: number }[]
+    };
 
     const originalSubtotal = cart.reduce((acc, item) => acc + (Number(item.price || 0) * item.quantity), 0);
     
-    const discountedSubtotal = cart.reduce((acc, item) => {
+    let discountedSubtotal = 0;
+    const gstMap: Record<number, number> = {};
+
+    cart.forEach(item => {
       const discount = Number(item.discountPercent || 0);
       const price = Number(item.price || 0);
       const effectivePrice = discount > 0 ? price * (1 - discount / 100) : price;
-      return acc + (effectivePrice * item.quantity);
-    }, 0);
+      const itemTotal = effectivePrice * item.quantity;
+      discountedSubtotal += itemTotal;
+
+      const rate = Number(item.gstRate || 18);
+      // Price is inclusive of GST: Base = Total / (1 + Rate/100)
+      const baseValue = itemTotal / (1 + rate / 100);
+      const gstAmount = itemTotal - baseValue;
+      
+      gstMap[rate] = (gstMap[rate] || 0) + gstAmount;
+    });
 
     const totalSavings = originalSubtotal - discountedSubtotal;
     
@@ -96,6 +116,10 @@ export default function CartPage() {
     const promoDiscount = discountedSubtotal > 1000 ? 50 : 0;
     const grandTotal = discountedSubtotal - promoDiscount + totalShipping;
 
+    const gstBreakdown = Object.entries(gstMap)
+      .map(([rate, amount]) => ({ rate: Number(rate), amount }))
+      .sort((a, b) => b.rate - a.rate);
+
     return {
       originalSubtotal,
       totalSavings,
@@ -103,7 +127,8 @@ export default function CartPage() {
       promoDiscount,
       totalShipping,
       grandTotal,
-      hasDistanceBased
+      hasDistanceBased,
+      gstBreakdown
     };
   }, [cart]);
 
@@ -196,6 +221,7 @@ export default function CartPage() {
                          <span className="h-1 w-1 rounded-full bg-stone-200"></span>
                          <span className="text-green-600">In Stock</span>
                       </div>
+                      {item.hsnCode && <p className="text-[10px] text-stone-400 font-bold">HSN: {item.hsnCode}</p>}
                     </div>
                     <div className="flex flex-col items-end">
                       {hasDiscount && <span className="text-xs text-stone-400 line-through font-bold">{formatINR(item.price)}</span>}
@@ -249,6 +275,14 @@ export default function CartPage() {
                       <span className="text-rose-500 font-bold tabular-nums">-{formatINR(financialSummary.totalSavings)}</span>
                     </div>
                   )}
+                  
+                  {financialSummary.gstBreakdown.map(tax => (
+                    <div key={tax.rate} className="flex justify-between items-center text-stone-400 font-medium text-sm">
+                      <span>GST ({tax.rate}%)</span>
+                      <span className="tabular-nums">{formatINR(tax.amount)}</span>
+                    </div>
+                  ))}
+
                   <div className="flex justify-between items-center text-stone-500 font-medium">
                     <span className="text-lg">Shipping</span>
                     <div className="text-right">

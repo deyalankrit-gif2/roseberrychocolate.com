@@ -36,7 +36,8 @@ import {
   ShieldAlert,
   Star,
   Truck,
-  Info
+  Info,
+  BadgePercent
 } from 'lucide-react';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
@@ -209,6 +210,8 @@ const productFormSchema = z.object({
   price: z.coerce.number().min(0, 'Retail Value must be at least 0.'),
   wholesalePrice: z.coerce.number().min(0, 'Wholesale Value must be at least 0.'),
   discountPercent: z.coerce.number().min(0).max(100).default(0),
+  gstRate: z.coerce.number().default(18),
+  hsnCode: z.string().optional().default('1806'),
   shippingCost: z.coerce.number().min(0).default(0),
   shippingMode: z.enum(['Manual', 'DistanceBased']).default('Manual'),
   availabilityStatus: z.enum(['In Stock', 'Out of Stock']),
@@ -279,6 +282,8 @@ export default function ProductsPage() {
         price: base?.price || 0,
         wholesalePrice: base?.wholesalePrice || 0,
         discountPercent: base?.discountPercent || 0,
+        gstRate: base?.gstRate || 18,
+        hsnCode: base?.hsnCode || '1806',
         shippingCost: base?.shippingCost || 0,
         shippingMode: base?.shippingMode || 'Manual',
         availabilityStatus: base?.availabilityStatus || 'In Stock',
@@ -304,7 +309,6 @@ export default function ProductsPage() {
       }
     });
 
-    // Restored Rajbhog by removing the explicit name filter
     return list.filter(p => !p.isArchived).sort((a, b) => a.name.localeCompare(b.name));
   }, [allProductsRaw, galleries]);
 
@@ -326,6 +330,8 @@ export default function ProductsPage() {
       price: 0,
       wholesalePrice: 0,
       discountPercent: 0,
+      gstRate: 18,
+      hsnCode: '1806',
       shippingCost: 0,
       shippingMode: 'Manual',
       availabilityStatus: 'In Stock',
@@ -366,6 +372,8 @@ export default function ProductsPage() {
         price: editingProduct.price,
         wholesalePrice: editingProduct.wholesalePrice,
         discountPercent: editingProduct.discountPercent || 0,
+        gstRate: editingProduct.gstRate || 18,
+        hsnCode: editingProduct.hsnCode || '1806',
         shippingCost: editingProduct.shippingCost || 0,
         shippingMode: editingProduct.shippingMode || 'Manual',
         availabilityStatus: editingProduct.availabilityStatus,
@@ -401,6 +409,8 @@ export default function ProductsPage() {
         price: product.price,
         wholesalePrice: product.wholesalePrice,
         discountPercent: product.discountPercent || 0,
+        gstRate: product.gstRate || 18,
+        hsnCode: product.hsnCode || '1806',
         shippingCost: product.shippingCost || 0,
         shippingMode: product.shippingMode || 'Manual',
         availabilityStatus: product.availabilityStatus,
@@ -534,7 +544,7 @@ export default function ProductsPage() {
       .finally(() => setIsArchiving(false));
   };
 
-  const PhotoSlot = ({ fieldName, label, required = false }: { fieldName: keyof GalleryFormValues, label: string, required?: boolean }) => {
+  const PhotoSlot = ({ fieldName, label, required = false }: { fieldName: keyof ProductFormValues, label: string, required?: boolean }) => {
     const value = form.watch(fieldName) as string;
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -895,6 +905,40 @@ export default function ProductsPage() {
 
                   <div className="space-y-6 pt-6 border-t border-stone-100">
                     <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
+                      <BadgePercent className="h-4 w-4" /> Taxation (GST)
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                       <FormField control={form.control} name="gstRate" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground">GST Rate (%)</FormLabel>
+                          <Select onValueChange={(val) => field.onChange(Number(val))} value={field.value.toString()}>
+                            <FormControl>
+                              <SelectTrigger className="h-12 rounded-xl">
+                                <SelectValue placeholder="Select GST Rate" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="5">5% GST</SelectItem>
+                              <SelectItem value="12">12% GST</SelectItem>
+                              <SelectItem value="18">18% GST (Standard Chocolate)</SelectItem>
+                              <SelectItem value="28">28% GST</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )} />
+                      <FormField control={form.control} name="hsnCode" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground">HSN Code</FormLabel>
+                          <FormControl><Input placeholder="e.g., 1806" className="h-12 rounded-xl" {...field} /></FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )} />
+                    </div>
+                  </div>
+
+                  <div className="space-y-6 pt-6 border-t border-stone-100">
+                    <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
                       <Truck className="h-4 w-4" /> Shipping Strategy
                     </div>
                     
@@ -1102,7 +1146,6 @@ export default function ProductsPage() {
                     />
                   </button>
 
-                  {/* Selection for Sweet Delights */}
                   <button 
                     type="button" 
                     onClick={(e) => { e.stopPropagation(); toggleSweetDelights(product); }}

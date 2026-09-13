@@ -191,10 +191,16 @@ export type Order = {
   orderDate: string;
   totalAmount: number;
   shippingAmount?: number;
+  totalGstAmount?: number;
+  cgstAmount?: number;
+  sgstAmount?: number;
+  igstAmount?: number;
   hasDistanceBasedShipping?: boolean;
   products: {
     productId: string;
     quantity: number;
+    appliedGstRate?: number;
+    appliedHsn?: string;
   }[];
   paymentStatus: 'Paid' | 'Pending' | 'Failed';
   deliveryStatus: 'New Order' | 'Order Confirmed' | 'Sent for Production' | 'Order On Hold' | 'Order Rejected' | 'Pending' | 'Confirmed' | 'Preparing' | 'Packed' | 'Shipped' | 'Delivered' | 'New Order for Production' | 'Production Started' | 'Production Ongoing' | 'Production Complete' | 'Product Packaging Complete' | 'Product Ready';
@@ -324,6 +330,8 @@ export type Product = {
   price: number;
   wholesalePrice: number;
   discountPercent: number;
+  gstRate?: number;
+  hsnCode?: string;
   shippingCost?: number;
   shippingMode?: ShippingMode;
   availabilityStatus: 'In Stock' | 'Out of Stock';
