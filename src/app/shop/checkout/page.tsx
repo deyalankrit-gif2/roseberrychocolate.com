@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -69,9 +69,24 @@ export default function CheckoutPage() {
     }
   }, []);
 
-  if (!isClient) return null;
+  const totals = useMemo(() => {
+    const totalAmount = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+    // Assuming price is inclusive of 18% GST as per shop listing "Tax Inc."
+    const baseAmount = totalAmount / 1.18;
+    const totalGst = totalAmount - baseAmount;
+    const cgst = totalGst / 2;
+    const sgst = totalGst / 2;
 
-  const total = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+    return {
+      totalAmount,
+      baseAmount,
+      cgst,
+      sgst,
+      totalGst
+    };
+  }, [cart]);
+
+  if (!isClient) return null;
 
   async function onSubmit(values: z.infer<typeof checkoutSchema>) {
     if (cart.length === 0) {
@@ -90,7 +105,7 @@ export default function CheckoutPage() {
       customerName: values.name,
       customerPhone: values.phone,
       orderDate: new Date().toISOString().split('T')[0],
-      totalAmount: total,
+      totalAmount: totals.totalAmount,
       products: cart.map(item => ({ productId: item.id, quantity: item.quantity })),
       paymentStatus: 'Paid',
       deliveryStatus: 'New Order',
@@ -306,10 +321,18 @@ export default function CheckoutPage() {
                   <Separator className="bg-white/5" />
                   <div className="space-y-3">
                     <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
-                        <span>Items Subtotal</span>
-                        <span className="text-stone-300 tabular-nums">{formatINR(total)}</span>
+                        <span>Base Amount</span>
+                        <span className="text-stone-300 tabular-nums">{formatINR(totals.baseAmount)}</span>
                     </div>
                     <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                        <span>CGST (9%)</span>
+                        <span className="text-stone-300 tabular-nums">{formatINR(totals.cgst)}</span>
+                    </div>
+                    <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                        <span>SGST (9%)</span>
+                        <span className="text-stone-300 tabular-nums">{formatINR(totals.sgst)}</span>
+                    </div>
+                    <div className="pt-2 flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
                         <span>Luxury Packaging</span>
                         <span className="text-primary">FREE</span>
                     </div>
@@ -321,7 +344,7 @@ export default function CheckoutPage() {
                   <Separator className="bg-white/5" />
                   <div className="flex justify-between items-baseline pt-2">
                     <span className="text-stone-400 font-headline text-xl italic">Total Payable</span>
-                    <span className="text-5xl font-bold text-primary tracking-tighter tabular-nums">{formatINR(total)}</span>
+                    <span className="text-5xl font-bold text-primary tracking-tighter tabular-nums">{formatINR(totals.totalAmount)}</span>
                   </div>
                   <Button type="submit" disabled={isLoading || cart.length === 0} className="w-full h-24 text-2xl font-bold shadow-2xl shadow-primary/40 rounded-2xl mt-10 bg-primary hover:bg-primary/90 text-stone-950 transition-all hover:scale-[1.02] active:scale-[0.98]">
                     {isLoading ? (
