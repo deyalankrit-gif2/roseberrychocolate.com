@@ -78,6 +78,9 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
 
   useEffect(() => {
     setIsMounted(true);
+    return () => {
+      cleanupRecaptcha();
+    };
   }, []);
 
   // Cooldown timer effect
@@ -97,19 +100,22 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
       try {
         recaptchaVerifier.current.clear();
       } catch (e) {
-        console.warn('Error clearing reCAPTCHA instance:', e);
+        // Silent fail
       }
       recaptchaVerifier.current = null;
     }
-    const container = document.getElementById('recaptcha-container');
-    if (container) {
-      container.innerHTML = '';
+    if (typeof document !== 'undefined') {
+      const container = document.getElementById('recaptcha-container');
+      if (container) {
+        container.innerHTML = '';
+      }
     }
   };
 
   const initRecaptcha = async () => {
     if (!auth) return null;
     
+    // If verifier already exists, try to reuse it
     if (recaptchaVerifier.current) {
       return recaptchaVerifier.current;
     }
@@ -117,6 +123,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     const container = document.getElementById('recaptcha-container');
     if (!container) return null;
     
+    // Double ensure container is clean
     container.innerHTML = '';
     
     try {
@@ -131,8 +138,10 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
       await verifier.render();
       recaptchaVerifier.current = verifier;
       return verifier;
-    } catch (e) {
-      console.error('Recaptcha init failed', e);
+    } catch (e: any) {
+      console.error('Recaptcha init failed:', e);
+      // If rendering fails because it was already rendered (race condition),
+      // we try one cleanup and then let it fail so it can be retried.
       cleanupRecaptcha();
       return null;
     }
@@ -140,7 +149,8 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
 
   useEffect(() => {
     if (!isOpen) {
-      setTimeout(() => {
+      // Small delay to allow fade out animation before resetting state
+      const timer = setTimeout(() => {
         setView('sign-in');
         setMethod('email');
         setEmail('');
@@ -154,6 +164,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
         isSendingOtpRef.current = false;
         cleanupRecaptcha();
       }, 300);
+      return () => clearTimeout(timer);
     }
   }, [isOpen]);
 
@@ -269,7 +280,6 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     setIsLoading(true);
     
     try {
-      cleanupRecaptcha();
       const verifier = await initRecaptcha();
 
       if (!verifier) {
@@ -280,7 +290,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
       const result = await signInWithPhoneNumber(auth, cleanPhone, verifier);
       setConfirmationResult(result);
       setView('verify-otp');
-      setResendTimer(60); // Start 60s cooldown
+      setResendTimer(15); // Set bypass/cooldown to 15 seconds
       toast({ title: "OTP Sent", description: "A verification code is on its way to your mobile." });
     } catch (error: any) {
       handleAuthError(error);
@@ -370,7 +380,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     } else if (code === 'auth/invalid-email') {
       message = "Please enter a valid email address.";
     } else if (code === 'auth/too-many-requests') {
-      message = "Too many verification attempts. To bypass standard limits for testing, please add this phone number to the 'Whitelisted Test Numbers' in your Firebase Console.";
+      message = "Standard verification limits reached. For high-frequency testing, please whitelist this phone number in your Firebase Console.";
     } else if (code === 'auth/invalid-phone-number') {
       message = "Please enter a valid mobile number with country code.";
     } else if (code === 'auth/code-expired') {
