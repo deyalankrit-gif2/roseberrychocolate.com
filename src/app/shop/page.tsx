@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -66,7 +65,6 @@ export default function ShopPage() {
       }
     });
 
-    // Restored Rajbhog by removing the explicit name filter
     return list.filter(p => !p.isArchived).sort((a, b) => a.name.localeCompare(b.name));
   }, [allProductsRaw, galleries]);
 
@@ -93,7 +91,11 @@ export default function ShopPage() {
       const existingIndex = updatedCart.findIndex((item: any) => item.id === product.id);
       
       if (existingIndex > -1) {
-        updatedCart[existingIndex].quantity += 1;
+        // Update item with latest product data (price, discount) and increment quantity
+        updatedCart[existingIndex] = {
+          ...product,
+          quantity: updatedCart[existingIndex].quantity + 1
+        };
       } else {
         updatedCart.push({ ...product, quantity: 1 });
       }
@@ -145,8 +147,8 @@ export default function ShopPage() {
       {allProducts.length > 0 ? (
         <div className="grid gap-8 md:gap-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {allProducts.map((product) => {
-            const hasDiscount = product.discountPercent > 0;
-            const effectivePrice = hasDiscount ? product.price * (1 - product.discountPercent / 100) : product.price;
+            const hasDiscount = (Number(product.discountPercent) || 0) > 0;
+            const effectivePrice = hasDiscount ? Number(product.price) * (1 - Number(product.discountPercent) / 100) : Number(product.price);
             
             return (
               <Card key={product.id} className="group overflow-hidden flex flex-col border-stone-100 shadow-sm hover:shadow-2xl transition-all duration-500 rounded-[2rem] bg-card border-2 hover:border-primary/20">

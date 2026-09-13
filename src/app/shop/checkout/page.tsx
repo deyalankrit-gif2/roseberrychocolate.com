@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -71,10 +70,16 @@ export default function CheckoutPage() {
   }, []);
 
   const totals = useMemo(() => {
+    const originalAmount = cart.reduce((acc, item) => acc + (Number(item.price || 0) * item.quantity), 0);
+    
     const totalAmount = cart.reduce((acc, item) => {
-      const effectivePrice = item.discountPercent > 0 ? item.price * (1 - item.discountPercent / 100) : item.price;
+      const discount = Number(item.discountPercent || 0);
+      const price = Number(item.price || 0);
+      const effectivePrice = discount > 0 ? price * (1 - discount / 100) : price;
       return acc + (effectivePrice * item.quantity);
     }, 0);
+
+    const totalSavings = originalAmount - totalAmount;
     
     // Assuming price is inclusive of 18% GST
     const baseAmount = totalAmount / 1.18;
@@ -83,7 +88,9 @@ export default function CheckoutPage() {
     const sgst = totalGst / 2;
 
     return {
+      originalAmount,
       totalAmount,
+      totalSavings,
       baseAmount,
       cgst,
       sgst,
@@ -309,7 +316,7 @@ export default function CheckoutPage() {
                <CardContent className="p-10 pt-4 space-y-8 relative z-10">
                   <div className="max-h-[250px] overflow-y-auto space-y-5 pr-4 scrollbar-thin scrollbar-thumb-white/10">
                     {cart.map((item) => {
-                      const effectiveItemPrice = (item.discountPercent || 0) > 0 ? item.price * (1 - item.discountPercent / 100) : item.price;
+                      const effectiveItemPrice = (Number(item.discountPercent) || 0) > 0 ? Number(item.price) * (1 - Number(item.discountPercent) / 100) : Number(item.price);
                       return (
                         <div key={item.id} className="flex justify-between items-center group">
                           <div className="flex items-center gap-4">
@@ -323,7 +330,7 @@ export default function CheckoutPage() {
                           </div>
                           <div className="flex flex-col items-end">
                             <span className="font-bold text-stone-100 tabular-nums">{formatINR(effectiveItemPrice * item.quantity)}</span>
-                            {item.discountPercent > 0 && <span className="text-[8px] font-black text-rose-500 uppercase tracking-widest">{item.discountPercent}% PROMO applied</span>}
+                            {(Number(item.discountPercent) || 0) > 0 && <span className="text-[8px] font-black text-rose-500 uppercase tracking-widest">{item.discountPercent}% PROMO applied</span>}
                           </div>
                         </div>
                       );
@@ -332,7 +339,17 @@ export default function CheckoutPage() {
                   <Separator className="bg-white/5" />
                   <div className="space-y-3">
                     <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
-                        <span>Base Amount</span>
+                        <span>Order Total (MRP)</span>
+                        <span className="text-stone-300 tabular-nums">{formatINR(totals.originalAmount)}</span>
+                    </div>
+                    {totals.totalSavings > 0 && (
+                      <div className="flex justify-between text-rose-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                        <span>Total Discount</span>
+                        <span className="tabular-nums">-{formatINR(totals.totalSavings)}</span>
+                      </div>
+                    )}
+                    <div className="pt-2 flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                        <span>Base Amount (Tax Excl)</span>
                         <span className="text-stone-300 tabular-nums">{formatINR(totals.baseAmount)}</span>
                     </div>
                     <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
@@ -344,10 +361,6 @@ export default function CheckoutPage() {
                         <span className="text-stone-300 tabular-nums">{formatINR(totals.sgst)}</span>
                     </div>
                     <div className="pt-2 flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
-                        <span>Luxury Packaging</span>
-                        <span className="text-primary">FREE</span>
-                    </div>
-                    <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
                         <span>Artisan Shipping</span>
                         <span className="text-primary">FREE</span>
                     </div>

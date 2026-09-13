@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
@@ -70,15 +69,32 @@ export default function CartPage() {
     window.dispatchEvent(new Event('cart-updated'));
   };
 
-  if (!isClient) return null;
+  const financialSummary = useMemo(() => {
+    if (cart.length === 0) return { originalSubtotal: 0, totalSavings: 0, discountedSubtotal: 0, promoDiscount: 0, grandTotal: 0 };
 
-  const subtotal = cart.reduce((acc, item) => {
-    const effectivePrice = item.discountPercent > 0 ? item.price * (1 - item.discountPercent / 100) : item.price;
-    return acc + (effectivePrice * item.quantity);
-  }, 0);
-  
-  const discount = subtotal > 1000 ? 50 : 0; // Additional promo discount
-  const total = subtotal - discount;
+    const originalSubtotal = cart.reduce((acc, item) => acc + (Number(item.price || 0) * item.quantity), 0);
+    
+    const discountedSubtotal = cart.reduce((acc, item) => {
+      const discount = Number(item.discountPercent || 0);
+      const price = Number(item.price || 0);
+      const effectivePrice = discount > 0 ? price * (1 - discount / 100) : price;
+      return acc + (effectivePrice * item.quantity);
+    }, 0);
+
+    const totalSavings = originalSubtotal - discountedSubtotal;
+    const promoDiscount = discountedSubtotal > 1000 ? 50 : 0;
+    const grandTotal = discountedSubtotal - promoDiscount;
+
+    return {
+      originalSubtotal,
+      totalSavings,
+      discountedSubtotal,
+      promoDiscount,
+      grandTotal
+    };
+  }, [cart]);
+
+  if (!isClient) return null;
 
   if (cart.length === 0) {
     return (
@@ -147,8 +163,8 @@ export default function CartPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-20">
         <div className="lg:col-span-8 space-y-8">
           {cart.map((item) => {
-            const hasDiscount = (item.discountPercent || 0) > 0;
-            const effectivePrice = hasDiscount ? item.price * (1 - item.discountPercent / 100) : item.price;
+            const hasDiscount = (Number(item.discountPercent) || 0) > 0;
+            const effectivePrice = hasDiscount ? Number(item.price) * (1 - Number(item.discountPercent) / 100) : Number(item.price);
             
             return (
               <div key={item.id} className="group bg-white rounded-[2rem] p-6 md:p-8 flex flex-col sm:flex-row gap-8 shadow-sm hover:shadow-2xl transition-all duration-500 border border-stone-100">
@@ -211,24 +227,30 @@ export default function CartPage() {
             <CardContent className="p-10 space-y-8">
               <div className="space-y-6">
                   <div className="flex justify-between items-center text-stone-500 font-medium">
-                    <span className="text-lg">Subtotal</span>
-                    <span className="text-stone-900 font-bold tabular-nums">{formatINR(subtotal)}</span>
+                    <span className="text-lg">Original Value</span>
+                    <span className="text-stone-900 font-bold tabular-nums">{formatINR(financialSummary.originalSubtotal)}</span>
                   </div>
+                  {financialSummary.totalSavings > 0 && (
+                    <div className="flex justify-between items-center text-stone-500 font-medium animate-in slide-in-from-right-4 duration-500">
+                      <span className="text-lg">Artisan Savings</span>
+                      <span className="text-rose-500 font-bold tabular-nums">-{formatINR(financialSummary.totalSavings)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between items-center text-stone-500 font-medium">
                     <span className="text-lg">Shipping</span>
                     <span className="text-green-600 font-black uppercase text-xs tracking-widest bg-green-50 px-3 py-1 rounded-full">FREE</span>
                   </div>
-                  {discount > 0 && (
+                  {financialSummary.promoDiscount > 0 && (
                     <div className="flex justify-between items-center text-stone-500 font-medium">
                       <span className="text-lg">Special Offer</span>
-                      <span className="text-rose-500 font-bold tabular-nums">-{formatINR(discount)}</span>
+                      <span className="text-rose-500 font-bold tabular-nums">-{formatINR(financialSummary.promoDiscount)}</span>
                     </div>
                   )}
               </div>
               <Separator className="bg-stone-100" />
               <div className="flex justify-between items-baseline">
                 <span className="text-stone-900 font-headline text-3xl font-bold">Total</span>
-                <span className="text-5xl font-bold text-primary tabular-nums tracking-tighter">{formatINR(total)}</span>
+                <span className="text-5xl font-bold text-primary tabular-nums tracking-tighter">{formatINR(financialSummary.grandTotal)}</span>
               </div>
               
               <div className="space-y-4">
