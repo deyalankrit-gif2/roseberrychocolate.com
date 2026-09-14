@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { MoreHorizontal, Loader2, MessageSquare, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Loader2, MessageSquare, Trash2, ShieldAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
@@ -27,8 +27,8 @@ import { formatINR } from '@/lib/currency';
 
 export default function OrdersPage() {
   const firestore = useFirestore();
-  const ordersQuery = useMemo(() => firestore ? collection(firestore, 'orders') : null, [firestore]);
-  const productsQuery = useMemo(() => firestore ? collection(firestore, 'products') : null, [firestore]);
+  const ordersQuery = useMemo(() => (firestore ? collection(firestore, 'orders') : null), [firestore]);
+  const productsQuery = useMemo(() => (firestore ? collection(firestore, 'products') : null), [firestore]);
   
   const { data: orders, loading: ordersLoading } = useCollection<Order>(ordersQuery);
   const { data: products } = useCollection<Product>(productsQuery);
@@ -36,6 +36,7 @@ export default function OrdersPage() {
   const [viewingOrder, setViewingOrder] = useState<Order | null>(null);
   const [statusToUpdate, setStatusToUpdate] = useState<{ id: string, status: Order['deliveryStatus'] } | null>(null);
   const [statusReason, setStatusReason] = useState('');
+  const [isCleaningUp, setIsCleaningUp] = useState(false);
   const { toast } = useToast();
 
   const getProductName = (productId: string) => {
@@ -57,6 +58,34 @@ export default function OrdersPage() {
         });
         errorEmitter.emit('permission-error', permissionError);
       });
+  };
+
+  const handleCleanupOrders = async () => {
+    if (!orders || orders.length <= 1 || !firestore) return;
+    
+    setIsCleaningUp(true);
+    // Identify all orders EXCEPT the topmost one
+    const ordersToDelete = orders.slice(1);
+    
+    try {
+      const deletePromises = ordersToDelete.map(order => 
+        deleteDoc(doc(firestore, 'orders', order.id))
+          .catch(async (serverError) => {
+             const permissionError = new FirestorePermissionError({
+               path: doc(firestore, 'orders', order.id).path,
+               operation: 'delete',
+             });
+             errorEmitter.emit('permission-error', permissionError);
+          })
+      );
+
+      await Promise.all(deletePromises);
+      toast({ title: 'Cleanup Complete', description: `${ordersToDelete.length} orders removed. Topmost record preserved.` });
+    } catch (e) {
+      console.error('Cleanup failed', e);
+    } finally {
+      setIsCleaningUp(false);
+    }
   };
 
   const handleUpdateStatus = (orderId: string, status: Order['deliveryStatus'], reason?: string) => {
@@ -187,7 +216,22 @@ export default function OrdersPage() {
         )}
       </Dialog>
     
-      <PageHeader title="Orders" />
+      <PageHeader 
+        title="Orders" 
+        actions={
+          orders && orders.length > 1 && (
+            <Button 
+              variant="destructive" 
+              onClick={handleCleanupOrders} 
+              disabled={isCleaningUp}
+              className="rounded-xl h-10 px-6 font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-destructive/10"
+            >
+              {isCleaningUp ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <ShieldAlert className="h-4 w-4 mr-2" />}
+              Artisan Cleanup
+            </Button>
+          )
+        }
+      />
       <Card>
         <CardContent>
           <Table>
@@ -218,6 +262,11 @@ export default function OrdersPage() {
                   </TableCell>
                 </TableRow>
               ))}
+              {orders && orders.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-24 text-center text-muted-foreground italic">No orders found.</TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
