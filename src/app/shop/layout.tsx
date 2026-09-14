@@ -86,9 +86,10 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
 
     const initAuth = async () => {
       try {
+        // Idempotent initialization of anonymous session if no user exists.
+        // If firebaseUser is already present (from persistence), we skip this.
         if (!firebaseUser) {
           setIsAuthInitializing(true);
-          // Initial anonymous session to keep tracking simple while browsing
           await signInAnonymously(auth);
         }
       } catch (error) {
@@ -101,10 +102,23 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
     initAuth();
   }, [auth, authLoading, firebaseUser]);
 
+  /**
+   * Guards a specific action requiring a verified customer session.
+   * If the customer is already logged in and verified, it proceeds immediately.
+   */
   const requireAuth = (callback: () => void) => {
-    if (firebaseUser && !firebaseUser.isAnonymous && firebaseUser.emailVerified) {
+    // Detect if current customer is authenticated and not a guest (anonymous)
+    const isAuthenticCustomer = firebaseUser && !firebaseUser.isAnonymous;
+    
+    // A customer is considered "successfully logged in" if they have an active non-anonymous session.
+    // We further verify that email users have verified their email, while mobile users are verified by OTP.
+    const hasVerifiedIdentity = firebaseUser?.email ? firebaseUser.emailVerified : !!firebaseUser?.phoneNumber;
+
+    if (isAuthenticCustomer && hasVerifiedIdentity) {
+      // Identity detected and verified. Reuse existing session.
       callback();
     } else {
+      // Trigger login/verification for guests or unverified sessions.
       setPendingAction(() => callback);
       setIsAuthModalOpen(true);
     }
@@ -117,9 +131,9 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
     }
   };
 
-  const isReady = !authLoading && !isAuthInitializing && !!firebaseUser;
+  // Wait for initial auth state (anonymous or persistent) to be established.
+  const isReady = !authLoading && (!isAuthInitializing || !!firebaseUser);
 
-  // Show "Back to Shop" button on these specific pages
   const showBackToShop = 
     pathname === '/shop/cart' || 
     pathname === '/shop/my-orders' || 
@@ -129,17 +143,15 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
   return (
     <ShopContext.Provider value={{ requireAuth }}>
       <div className="min-h-screen flex flex-col bg-stone-50 font-body">
-        {/* Floating Header Wrapper */}
+        {/* Floating Header */}
         <div className="fixed top-0 z-50 w-full pt-4 px-4 md:px-8 pointer-events-none">
           <header className="pointer-events-auto max-w-7xl mx-auto border bg-white/70 backdrop-blur-lg rounded-full pl-4 md:pl-6 pr-6 md:pr-10 h-16 md:h-20 flex items-center shadow-2xl transition-all duration-500">
             <div className="w-full flex items-center justify-between relative z-10 gap-2 md:gap-4 lg:gap-8">
               
-              {/* Left: Logo & Back Button - Adjusted gap to move button left */}
               <div className="flex shrink-0 items-center justify-start gap-0.5 mr-2 lg:mr-0 min-w-0">
                 <Link href="/" className="hover:scale-105 transition-transform duration-500 block shrink-0">
                   <Logo className="h-8 md:h-12 w-auto" />
                 </Link>
-                {/* Back to Shop Button */}
                 {showBackToShop && (
                   <Button 
                     asChild 
@@ -152,7 +164,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                 )}
               </div>
 
-              {/* Center: Navigation */}
               <nav className="hidden lg:flex flex-1 items-center justify-center gap-x-2 xl:gap-x-5 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-4 min-w-0 whitespace-nowrap">
                 <Link href="/" className="relative group hover:text-amber-600 transition-colors duration-300">
                   Home
@@ -180,11 +191,9 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                 </Link>
               </nav>
 
-              {/* Right: Actions */}
               <div className="flex shrink-0 items-center justify-end gap-2 md:gap-4 ml-2 lg:ml-0 min-w-0">
                 <UserIndicator />
                 
-                {/* Track Orders */}
                 <Button 
                   variant="ghost" 
                   asChild 
@@ -201,7 +210,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                         sizes="48px"
                       />
                     </div>
-                    {/* Dynamic Tracking Count Badge */}
                     {trackingCount > 0 && (
                       <span className="absolute top-1 right-1 flex h-4 w-4 md:h-5 md:w-5 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-[7px] md:text-[8px] font-black text-white shadow-lg border border-white animate-in zoom-in duration-300 z-20">
                         {trackingCount}
@@ -210,7 +218,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                   </Link>
                 </Button>
 
-                {/* Cart */}
                 <Button 
                   variant="ghost" 
                   asChild 
@@ -235,7 +242,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                   </Link>
                 </Button>
 
-                {/* Mobile Home Link */}
                 <Button 
                   variant="ghost" 
                   asChild 
@@ -250,7 +256,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
           </header>
         </div>
 
-        {/* Spacer to account for fixed floating header */}
         <div className="h-20 md:h-24 shrink-0"></div>
 
         <main className="flex-1 container mx-auto pt-0 pb-4 md:pt-2 md:pb-6 px-4 md:px-6 max-w-7xl">
