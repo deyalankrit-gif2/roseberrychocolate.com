@@ -421,47 +421,45 @@ export default function OrdersPage() {
       </Dialog>
 
       <Dialog open={!!viewingOrder} onOpenChange={(open) => !open && setViewingOrder(null)}>
-        {viewingOrder && (
-          <DialogContent className="sm:max-w-md rounded-[2rem]">
-            <DialogHeader><DialogTitle className="text-2xl font-headline">Order Details</DialogTitle></DialogHeader>
-            <div className="py-4 space-y-6">
-                <div className="space-y-1">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Customer</h4>
-                    <p className="font-bold">{viewingOrder.customerName}</p>
-                </div>
-                <div className="space-y-2">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Artisan Products</h4>
-                    <ul className="list-disc list-inside text-sm text-stone-600 space-y-1">
-                        {viewingOrder.products.map(p => (<li key={p.productId}>{getProductName(p.productId)} <span className="text-stone-400 font-bold ml-1">x {p.quantity}</span></li>))}
-                    </ul>
-                </div>
-                <Separator />
-                <div className="flex justify-between items-center"><h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total Investment</h4><p className="text-lg font-black text-primary tabular-nums">{formatINR(viewingOrder.totalAmount)}</p></div>
-                <div className="flex justify-between items-center"><h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Lifecycle Stage</h4><Badge variant={getStatusBadgeVariant(viewingOrder.deliveryStatus)} className="rounded-full px-3">{viewingOrder.deliveryStatus}</Badge></div>
-                
-                {viewingOrder.statusReason && (
-                   <div className="bg-muted p-5 rounded-2xl border-2 border-dashed flex flex-col gap-4">
-                      <div className="flex items-start gap-3">
-                         <MessageSquare className="h-4 w-4 shrink-0 mt-1 text-primary" />
-                         <div className="flex-1">
-                            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Status Note</p>
-                            <p className="text-sm italic text-stone-700 leading-relaxed">"{viewingOrder.statusReason}"</p>
-                         </div>
-                      </div>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="self-end text-[8px] font-black uppercase tracking-widest text-stone-400 hover:text-destructive h-7"
-                        onClick={() => handleStartSecurityFlow(viewingOrder, 'note')}
-                      >
-                         <Trash2 className="h-3 w-3 mr-1.5" /> Remove Note
-                      </Button>
-                   </div>
-                )}
-            </div>
-            <DialogFooter><DialogClose asChild><Button type="button" variant="secondary" className="rounded-xl w-full">Close Portal</Button></DialogClose></DialogFooter>
-          </DialogContent>
-        )}
+        <DialogContent className="sm:max-w-md rounded-[2rem]">
+          <DialogHeader><DialogTitle className="text-2xl font-headline">Order Details</DialogTitle></DialogHeader>
+          <div className="py-4 space-y-6">
+              <div className="space-y-1">
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Customer</h4>
+                  <p className="font-bold">{viewingOrder.customerName}</p>
+              </div>
+              <div className="space-y-2">
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Artisan Products</h4>
+                  <ul className="list-disc list-inside text-sm text-stone-600 space-y-1">
+                      {viewingOrder.products.map(p => (<li key={p.productId}>{getProductName(p.productId)} <span className="text-stone-400 font-bold ml-1">x {p.quantity}</span></li>))}
+                  </ul>
+              </div>
+              <Separator />
+              <div className="flex justify-between items-center"><h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total Investment</h4><p className="text-lg font-black text-primary tabular-nums">{formatINR(viewingOrder.totalAmount)}</p></div>
+              <div className="flex justify-between items-center"><h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Lifecycle Stage</h4><Badge variant={getStatusBadgeVariant(viewingOrder.deliveryStatus)} className="rounded-full px-3">{viewingOrder.deliveryStatus}</Badge></div>
+              
+              {viewingOrder.statusReason && (
+                 <div className="bg-muted p-5 rounded-2xl border-2 border-dashed flex flex-col gap-4">
+                    <div className="flex items-start gap-3">
+                       <MessageSquare className="h-4 w-4 shrink-0 mt-1 text-primary" />
+                       <div className="flex-1">
+                          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Status Note</p>
+                          <p className="text-sm italic text-stone-700 leading-relaxed">"{viewingOrder.statusReason}"</p>
+                       </div>
+                    </div>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="self-end text-[8px] font-black uppercase tracking-widest text-stone-400 hover:text-destructive h-7"
+                      onClick={() => handleStartSecurityFlow(viewingOrder, 'note')}
+                    >
+                       <Trash2 className="h-3 w-3 mr-1.5" /> Remove Note
+                    </Button>
+                 </div>
+              )}
+          </div>
+          <DialogFooter><DialogClose asChild><Button type="button" variant="secondary" className="rounded-xl w-full">Close Portal</Button></DialogClose></DialogFooter>
+        </DialogContent>
       </Dialog>
     
       <PageHeader 
@@ -501,19 +499,19 @@ export default function OrdersPage() {
                           <DropdownMenuItem onClick={() => setViewingNote(order)} className="text-primary font-bold">View Status Note</DropdownMenuItem>
                         )}
                         <Separator className="my-1" />
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')}>2. Order Confirmed</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')}>3. Sent for Production</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')}>4. Production Started</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Ongoing')}>5. Production Ongoing</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Complete')}>6. Production Complete</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Packaging Complete')}>7. Packaging Complete</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready')}>8. Product Ready</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready for Dispatch')}>9. Product Ready for Dispatch</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Dispatched')}>10. Product Dispatched</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Delivered')}>11. Product Delivered</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')}>12. Expected Arrival Date</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className="text-amber-500 focus:text-amber-500 font-bold">13. Order On Hold</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className="text-destructive focus:text-destructive font-bold">14. Order Rejected</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')} className={cn(order.deliveryStatus === 'Order Confirmed' && "bg-primary/10 animate-pulse font-bold")}>2. Order Confirmed</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')} className={cn(order.deliveryStatus === 'Sent for Production' && "bg-primary/10 animate-pulse font-bold")}>3. Sent for Production</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')} className={cn(order.deliveryStatus === 'Production Started' && "bg-primary/10 animate-pulse font-bold")}>4. Production Started</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Ongoing')} className={cn(order.deliveryStatus === 'Production Ongoing' && "bg-primary/10 animate-pulse font-bold")}>5. Production Ongoing</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Complete')} className={cn(order.deliveryStatus === 'Production Complete' && "bg-primary/10 animate-pulse font-bold")}>6. Production Complete</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Packaging Complete')} className={cn(order.deliveryStatus === 'Packaging Complete' && "bg-primary/10 animate-pulse font-bold")}>7. Packaging Complete</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready')} className={cn(order.deliveryStatus === 'Product Ready' && "bg-primary/10 animate-pulse font-bold")}>8. Product Ready</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready for Dispatch')} className={cn(order.deliveryStatus === 'Product Ready for Dispatch' && "bg-primary/10 animate-pulse font-bold")}>9. Product Ready for Dispatch</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Dispatched')} className={cn(order.deliveryStatus === 'Product Dispatched' && "bg-primary/10 animate-pulse font-bold")}>10. Product Dispatched</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Delivered')} className={cn(order.deliveryStatus === 'Product Delivered' && "bg-primary/10 animate-pulse font-bold")}>11. Product Delivered</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')} className={cn(order.deliveryStatus === 'Expected Arrival Date' && "bg-primary/10 animate-pulse font-bold")}>12. Expected Arrival Date</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className={cn("text-amber-500 focus:text-amber-500 font-bold", order.deliveryStatus === 'Order On Hold' && "bg-amber-500/10 animate-pulse font-black")}>13. Order On Hold</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className={cn("text-destructive focus:text-destructive font-bold", order.deliveryStatus === 'Order Rejected' && "bg-destructive/10 animate-pulse font-black")}>14. Order Rejected</DropdownMenuItem>
                         <Separator className="my-1" />
                         <DropdownMenuItem onClick={() => handleStartSecurityFlow(order, 'order')} className="text-destructive">
                           <Trash2 className="h-4 w-4" /> 15. Delete Order
