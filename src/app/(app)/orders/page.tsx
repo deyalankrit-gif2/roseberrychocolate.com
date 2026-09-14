@@ -40,6 +40,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { formatINR } from '@/lib/currency';
 import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
+import { cn } from '@/lib/utils';
 
 export default function OrdersPage() {
   const firestore = useFirestore();
