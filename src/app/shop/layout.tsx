@@ -154,7 +154,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
 
               {/* Actions - Right */}
               <div className="lg:col-span-3 flex justify-end items-center gap-2 md:gap-4">
-                <div className="flex items-center gap-1 md:gap-2">
+                <div className="flex items-center gap-4 md:gap-6">
                   {/* Back to Shop Button (Visible on Cart/My Orders/Checkout/Product Detail) */}
                   {showBackToShop && (
                     <Button 
