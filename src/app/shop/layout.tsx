@@ -131,11 +131,11 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
       <div className="min-h-screen flex flex-col bg-stone-50 font-body">
         {/* Floating Header Wrapper */}
         <div className="fixed top-0 z-50 w-full pt-4 px-4 md:px-8 pointer-events-none">
-          <header className="pointer-events-auto max-w-7xl mx-auto border bg-white/70 backdrop-blur-lg rounded-full pl-2 md:pl-4 pr-6 md:pr-10 h-16 md:h-20 flex items-center shadow-2xl transition-all duration-500">
-            <div className="w-full flex items-center justify-between relative z-10 gap-2 lg:gap-8">
+          <header className="pointer-events-auto max-w-7xl mx-auto border bg-white/70 backdrop-blur-lg rounded-full pl-1 md:pl-2 pr-6 md:pr-10 h-16 md:h-20 flex items-center shadow-2xl transition-all duration-500">
+            <div className="w-full flex items-center justify-between relative z-10 gap-2 md:gap-4 lg:gap-8">
               
               {/* Left: Logo & Back Button */}
-              <div className="flex-1 flex items-center justify-start gap-2 lg:gap-4 xl:gap-6 min-w-0 shrink-0">
+              <div className="flex shrink-0 items-center justify-start gap-2 md:gap-4 mr-2 lg:mr-0 min-w-0">
                 <Link href="/" className="hover:scale-105 transition-transform duration-500 block shrink-0">
                   <Logo className="h-8 md:h-12 w-auto" />
                 </Link>
@@ -153,7 +153,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               </div>
 
               {/* Center: Navigation */}
-              <nav className="hidden lg:flex items-center justify-center gap-x-3 xl:gap-x-8 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-2 shrink-0 whitespace-nowrap">
+              <nav className="hidden lg:flex flex-1 items-center justify-center gap-x-2 xl:gap-x-5 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-4 min-w-0 whitespace-nowrap">
                 <Link href="/" className="relative group hover:text-amber-600 transition-colors duration-300">
                   Home
                   <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
@@ -181,7 +181,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               </nav>
 
               {/* Right: Actions */}
-              <div className="flex-1 flex items-center justify-end gap-3 md:gap-6 min-w-0">
+              <div className="flex shrink-0 items-center justify-end gap-2 md:gap-4 ml-2 lg:ml-0 min-w-0">
                 <UserIndicator />
                 
                 {/* Track Orders */}

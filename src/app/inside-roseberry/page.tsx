@@ -183,9 +183,9 @@ export default function InsideRoseberryPage() {
     <div className="min-h-screen bg-stone-50 font-body relative overflow-x-hidden">
       <div className="fixed inset-0 pointer-events-none opacity-[0.03] z-0 bg-[url('https://www.transparenttextures.com/patterns/natural-paper.png')]"></div>
 
-      <header className="sticky top-0 z-50 w-full border-b bg-white/70 backdrop-blur-xl pl-2 md:pl-4 lg:pl-6 pr-6 md:pr-10 lg:pr-12 h-20 flex items-center shadow-sm">
+      <header className="sticky top-0 z-50 w-full border-b bg-white/70 backdrop-blur-xl pl-1 md:pl-2 pr-6 md:pr-10 lg:pr-12 h-20 flex items-center shadow-sm">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-2 lg:gap-8">
-          <div className="flex-1 flex justify-start items-center min-w-0 gap-2 lg:gap-6 shrink-0">
+          <div className="flex shrink-0 justify-start items-center min-w-0 gap-2 md:gap-4 lg:gap-6">
             <Link href="/" className="hover:scale-105 transition-transform duration-500 block shrink-0">
               <Logo className="h-10 w-auto" />
             </Link>
@@ -195,7 +195,7 @@ export default function InsideRoseberryPage() {
             </Link>
           </div>
           
-          <div className="flex-1 flex justify-end min-w-0">
+          <div className="flex shrink-0 justify-end items-center min-w-0 gap-4">
             <UserIndicator />
           </div>
         </div>
