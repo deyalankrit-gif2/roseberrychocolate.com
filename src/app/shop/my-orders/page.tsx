@@ -55,24 +55,45 @@ export default function MyOrdersPage() {
     });
   };
 
-  const StatusTimeline = ({ status }: { status?: string }) => {
+  const StatusTimeline = ({ order }: { order: Order }) => {
     const steps = [
       { id: 'Order Received', label: 'Received', icon: Send },
       { id: 'Production in Progress', label: 'Preparation', icon: Clock },
       { id: 'Ready for Dispatch', label: 'Ready', icon: Package },
       { id: 'Dispatched', label: 'Dispatched', icon: Truck },
     ];
-    const currentIndex = steps.findIndex(s => s.id === status);
 
-    if (status === 'Cancelled' || status === 'On Hold' || status === 'Delivered') {
+    // Source of truth mapping logic
+    let effectiveStatus = 'Order Received';
+    const ds = order.deliveryStatus;
+    const ss = order.shippingStatus;
+
+    // Determine lifecycle stage based on combined order and logistics status
+    if (ss === 'Delivered' || ss === 'Dispatched') {
+      effectiveStatus = ss;
+    } else if (ss === 'Ready for Dispatch' || ds === 'Product Ready') {
+      effectiveStatus = 'Ready for Dispatch';
+    } else if (['Production Started', 'Production Ongoing', 'Production Complete', 'Product Packaging Complete'].includes(ds)) {
+      effectiveStatus = 'Production in Progress';
+    } else if (['New Order', 'Order Confirmed', 'New Order for Production', 'Pending', 'Confirmed'].includes(ds)) {
+      effectiveStatus = 'Order Received';
+    }
+
+    // Special handling for terminal/broken states
+    if (ss === 'Cancelled' || ds === 'Order Rejected' || ss === 'On Hold' || ds === 'Order On Hold') {
+        const displayStatus = (ss === 'Cancelled' || ds === 'Order Rejected') ? 'Cancelled' : 'On Hold';
         return (
             <div className="flex items-center justify-center p-6 md:p-8 bg-stone-50 rounded-2xl border border-stone-100">
-                <Badge variant="outline" className={cn("text-base md:text-lg px-6 md:px-8 py-2 md:py-3 rounded-full border-2", statusColorMap[status])}>
-                    {status}
+                <Badge variant="outline" className={cn("text-base md:text-lg px-6 md:px-8 py-2 md:py-3 rounded-full border-2", statusColorMap[displayStatus])}>
+                    {displayStatus}
                 </Badge>
             </div>
         );
     }
+
+    // Map 'Delivered' to the final milestone in the timeline for visual completion
+    const statusForIndex = effectiveStatus === 'Delivered' ? 'Dispatched' : effectiveStatus;
+    const currentIndex = steps.findIndex(s => s.id === statusForIndex);
 
     return (
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 py-6 md:py-8">
@@ -192,7 +213,7 @@ export default function MyOrdersPage() {
                     </Badge>
                   </div>
                   
-                  <StatusTimeline status={order.shippingStatus} />
+                  <StatusTimeline order={order} />
 
                   {(order.shippingStatus === 'Dispatched' || visibilitySettings?.['Expected Arrival Date']) && order.dispatchDetails && (
                     <div className="bg-stone-50 rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 border border-stone-100 animate-in zoom-in-95 duration-500">
