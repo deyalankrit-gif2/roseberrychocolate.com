@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useRef, useEffect } from 'react';
@@ -197,6 +198,19 @@ export default function OrdersPage() {
 
     if (reason) {
       updateData.statusReason = reason;
+    }
+
+    // Workflow Synchronization Logic
+    if (status === 'Product Ready' || status === 'Ready for Dispatch') {
+      updateData.shippingStatus = 'Ready for Dispatch';
+    } else if (status === 'Dispatched') {
+      updateData.shippingStatus = 'Dispatched';
+    } else if (status === 'Delivered') {
+      updateData.shippingStatus = 'Delivered';
+    } else if (status === 'Order On Hold') {
+      updateData.shippingStatus = 'On Hold';
+    } else if (status === 'Order Rejected') {
+      updateData.shippingStatus = 'Cancelled';
     }
 
     updateDoc(orderRef, updateData)
@@ -402,15 +416,24 @@ export default function OrdersPage() {
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => setViewingOrder(order)}>View order details</DropdownMenuItem>
+                      <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuItem onClick={() => setViewingOrder(order)}>View Order Details</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')}>Order Confirmed</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'New Order for Production')}>Sent for Production</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')}>Production Started</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Ongoing')}>Production Ongoing</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Complete')}>Production Complete</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Packaging Complete')}>Packaging Complete</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready')}>Product Ready</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Ready for Dispatch')}>Product Ready for Dispatch</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Dispatched')}>Product Dispatched</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Delivered')}>Product Delivered</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')}>Expected Arrival Date</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')}>Order On Hold</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className="text-destructive">Order Rejected</DropdownMenuItem>
                         <Separator className="my-1" />
                         <DropdownMenuItem onClick={() => handleStartDeleteFlow(order)} className="text-destructive">
-                          <Trash2 className="mr-2 h-4 w-4" /> Delete Order
+                          <Trash2 className="h-4 w-4" /> Delete Order
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

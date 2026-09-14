@@ -208,7 +208,7 @@ export type Order = {
     appliedHsn?: string;
   }[];
   paymentStatus: 'Paid' | 'Pending' | 'Failed';
-  deliveryStatus: 'New Order' | 'Order Confirmed' | 'Sent for Production' | 'Order On Hold' | 'Order Rejected' | 'Pending' | 'Confirmed' | 'Preparing' | 'Packed' | 'Shipped' | 'Delivered' | 'New Order for Production' | 'Production Started' | 'Production Ongoing' | 'Production Complete' | 'Product Packaging Complete' | 'Product Ready';
+  deliveryStatus: 'New Order' | 'Order Confirmed' | 'Sent for Production' | 'Order On Hold' | 'Order Rejected' | 'Pending' | 'Confirmed' | 'Preparing' | 'Packed' | 'Shipped' | 'Delivered' | 'New Order for Production' | 'Production Started' | 'Production Ongoing' | 'Production Complete' | 'Product Packaging Complete' | 'Product Ready' | 'Ready for Dispatch' | 'Dispatched' | 'Expected Arrival Date';
   statusReason?: string;
   history?: OrderHistoryItem[];
   shippingStatus?: 'Order Received' | 'Production in Progress' | 'Ready for Dispatch' | 'Dispatched' | 'Delivered' | 'Cancelled' | 'On Hold';
