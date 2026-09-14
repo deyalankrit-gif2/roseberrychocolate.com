@@ -22,7 +22,8 @@ import {
   Globe, 
   ChevronDown,
   Banknote,
-  Landmark
+  Landmark,
+  Shield
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
@@ -37,10 +38,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 
-// --- Artisan Payment Logos ---
+// --- Artisan Payment Logos (Inline SVGs for reliability) ---
 
 const UPILogo = () => (
-  <svg viewBox="0 0 40 16" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-5 w-auto">
+  <svg viewBox="0 0 40 16" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-4 w-auto">
     <path d="M4.6 2.5L2.2 13.5H4.8L7.2 2.5H4.6Z" fill="#097939"/>
     <path d="M12.4 2.5L10.8 10.2L9.2 2.5H6.5L9.1 13.5H12.5L15.1 2.5H12.4Z" fill="#666666"/>
     <path d="M18.5 2.5L16.1 13.5H18.7L21.1 2.5H18.5Z" fill="#00a3e0"/>
@@ -49,57 +50,19 @@ const UPILogo = () => (
 );
 
 const GPayLogo = () => (
-  <div className="flex items-center gap-1">
-    <svg viewBox="0 0 24 24" className="h-4 w-4" xmlns="http://www.w3.org/2000/svg">
-      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-1 .67-2.28 1.07-3.71 1.07-2.85 0-5.27-1.92-6.13-4.51H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-      <path d="M5.87 14.13c-.22-.67-.35-1.39-.35-2.13s.13-1.46.35-2.13V7.03H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.97l3.69-2.84z" fill="#FBBC05"/>
-      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.03l3.69 2.84c.86-2.59 3.28-4.49 6.13-4.49z" fill="#EA4335"/>
-    </svg>
-    <span className="text-[11px] font-black text-stone-900 tracking-tight">Pay</span>
-  </div>
-);
-
-const PhonePeLogo = () => (
-  <div className="flex items-center gap-1">
-    <div className="bg-[#5f259f] rounded-sm p-0.5">
-       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-white" xmlns="http://www.w3.org/2000/svg">
-         <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-       </svg>
-    </div>
-    <span className="text-[9px] font-black text-[#5f259f] tracking-tight">PhonePe</span>
-  </div>
-);
-
-const PaytmLogo = () => (
-  <div className="flex flex-col items-center justify-center leading-none scale-90">
-    <span className="text-[11px] font-black text-[#00baf2] tracking-tighter">pay</span>
-    <span className="text-[11px] font-black text-[#002e6e] tracking-tighter -mt-0.5">tm</span>
-  </div>
+  <svg viewBox="0 0 40 16" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-4 w-auto">
+    <path d="M12.5 1.5h-11v13h11v-13z" fill="#fff"/>
+    <path d="M6.5 10.5c0-.7-.1-1.4-.2-2h-3.3v1h1.9c-.1.6-.5 1.2-1.1 1.6v.7h1.7c1-.9 1-1.3 1-1.3z" fill="#4285F4"/>
+    <path d="M3.5 13.5c1.4 0 2.5-.5 3.4-1.3l-1.7-.7c-.5.3-1.1.5-1.7.5-1.3 0-2.4-.9-2.8-2.1H.5v.7c.9 1.9 2.5 2.9 3 2.9z" fill="#34A853"/>
+    <path d="M.7 9.9c-.1-.3-.2-.7-.2-1s.1-.7.2-1V7.2H.5v.7c-.4.8-.4 1.3-.4 2.1s0 1.3.4 2.1h.2z" fill="#FBBC05"/>
+    <path d="M3.5 1.5c2 0 3.3.9 3.3.9L8.2.1c-.8-.8-2.3-1.6-4.7-1.6-2 0-3.8.8-4.7 2.5l.2.1C1.1 2.4 2.1 1.5 3.5 1.5z" fill="#EA4335"/>
+  </svg>
 );
 
 const VisaLogo = () => (
-  <svg viewBox="0 0 40 12" className="h-3 w-auto" fill="#1A1F71" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="0 0 40 12" className="h-2.5 w-auto" fill="#1A1F71" xmlns="http://www.w3.org/2000/svg">
     <path d="M15.4 0.2l-2.4 11.6h2.9l2.4-11.6h-2.9zm10.7 0.2c-0.6-0.2-1.6-0.4-2.8-0.4-3.1 0-5.3 1.6-5.3 4 0 1.7 1.6 2.7 2.7 3.3 1.2 0.6 1.6 1 1.6 1.5 0 0.8-1 1.2-1.9 1.2-1.3 0-2-0.2-3.1-0.6l-0.4-0.2-0.4 2.8c0.8 0.4 2.3 0.7 3.8 0.7 3.3 0 5.4-1.6 5.4-4.1 0-1.4-0.8-2.4-2.7-3.3-1.1-0.6-1.8-1-1.8-1.6 0-0.6 0.6-1.1 1.8-1.1 1 0 1.8 0.2 2.4 0.4l0.3 0.1 0.4-2.7zm8.3 7.8l1.4-3.9 0.8 3.9h-2.2zm5.4-8h-2.2c-0.7 0-1.2 0.2-1.5 0.9l-5.2 12.5h3.1l0.6-1.7h3.8l0.4 1.7h2.7l-2.3-13.4h0.6-0.6zm-26.6 0l-3.1 8.5-0.3-1.6c-0.5-1.7-2.1-3.6-3.9-4.5l2.5 9.1h3.1l4.6-11.5h-2.9z" />
   </svg>
-);
-
-const MastercardLogo = () => (
-  <svg viewBox="0 0 32 20" className="h-5 w-auto" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="10" cy="10" r="10" fill="#EB001B" />
-    <circle cx="22" cy="10" r="10" fill="#F79E1B" fillOpacity="0.8" />
-  </svg>
-);
-
-const RuPayLogo = () => (
-  <div className="flex items-center gap-0.5">
-    <span className="text-[11px] font-bold italic text-[#253b80] tracking-tight">RuPay</span>
-    <div className="flex flex-col gap-0.5">
-       <div className="h-0.5 w-3 bg-[#f37021]" />
-       <div className="h-0.5 w-3 bg-[#808285]" />
-       <div className="h-0.5 w-3 bg-[#00a651]" />
-    </div>
-  </div>
 );
 
 const checkoutSchema = z.object({
@@ -120,8 +83,8 @@ const INDIAN_STATES = [
   "West Bengal", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
 ].sort();
 
-const LogoBox = ({ children, className }: { children: React.ReactNode, className?: string }) => (
-  <div className={cn("bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 flex items-center justify-center min-w-[65px] h-10 shadow-sm transition-transform hover:scale-105", className)}>
+const LogoBox = ({ children }: { children: React.ReactNode }) => (
+  <div className="bg-white border border-stone-100 rounded-lg px-2 py-1 flex items-center justify-center min-w-[50px] h-8 shadow-sm">
     {children}
   </div>
 );
@@ -153,14 +116,6 @@ export default function CheckoutPage() {
 
   const selectedState = form.watch('state');
   const selectedPaymentMethod = form.watch('paymentMethod');
-
-  const settingsRef = useMemo(() => (firestore ? doc(firestore, 'settings', 'payment') : null), [firestore]);
-  const { data: paymentSettings } = useDoc<any>(settingsRef as any);
-
-  const isMethodEnabled = (methodId: string) => {
-    if (!paymentSettings) return true;
-    return paymentSettings.methods?.[methodId]?.enabled !== false;
-  };
 
   useEffect(() => {
     setIsClient(true);
@@ -209,10 +164,6 @@ export default function CheckoutPage() {
     const totalGst = Object.values(gstMap).reduce((a, b) => a + b, 0);
     const baseAmount = discountedSubtotal - totalGst;
 
-    const gstBreakdown = Object.entries(gstMap)
-      .map(([rate, amount]) => ({ rate: Number(rate), amount }))
-      .sort((a, b) => b.rate - a.rate);
-
     return {
       originalAmount,
       discountedSubtotal,
@@ -221,7 +172,6 @@ export default function CheckoutPage() {
       totalShipping,
       baseAmount,
       totalGst,
-      gstBreakdown,
       hasDistanceBased
     };
   }, [cart]);
@@ -449,57 +399,25 @@ export default function CheckoutPage() {
                             <div className="pt-1.5">
                               <RadioGroupItem value="online" id="online" />
                             </div>
-                            <div className="flex-1 space-y-8">
-                              <div className="space-y-1.5">
-                                <div className="flex items-center gap-3">
-                                  <ShieldCheck className={cn("h-7 w-7 transition-colors", field.value === 'online' ? "text-primary" : "text-stone-300")} />
-                                  <Label htmlFor="online" className="text-2xl font-bold font-headline text-stone-900 cursor-pointer leading-none">Secure Online Payment</Label>
-                                </div>
-                                <p className="text-sm text-stone-500 font-light italic">Your payment is 100% secure and encrypted.</p>
+                            <div className="flex-1 space-y-1.5">
+                              <div className="flex items-center gap-3">
+                                <ShieldCheck className={cn("h-7 w-7 transition-colors", field.value === 'online' ? "text-primary" : "text-stone-300")} />
+                                <Label htmlFor="online" className="text-2xl font-bold font-headline text-stone-900 cursor-pointer leading-none">Secure Online Payment</Label>
                               </div>
-
-                              <div className="flex flex-col md:flex-row md:items-center gap-4">
-                                <div className="flex flex-wrap gap-2.5">
-                                  {isMethodEnabled('upi') && (
-                                    <>
-                                      <LogoBox><UPILogo /></LogoBox>
-                                      <LogoBox><GPayLogo /></LogoBox>
-                                      <LogoBox><PhonePeLogo /></LogoBox>
-                                      <LogoBox><PaytmLogo /></LogoBox>
-                                    </>
-                                  )}
+                              <p className="text-sm text-stone-500 font-light italic">Your payment is 100% secure and encrypted.</p>
+                              
+                              <div className="flex flex-wrap gap-2 pt-4">
+                                <LogoBox><UPILogo /></LogoBox>
+                                <LogoBox><GPayLogo /></LogoBox>
+                                <LogoBox><VisaLogo /></LogoBox>
+                                <div className="bg-white border border-stone-100 rounded-lg px-2 py-1 flex items-center justify-center min-w-[50px] h-8 shadow-sm">
+                                  <span className="text-[10px] font-black text-stone-900">PhonePe</span>
                                 </div>
-                                {isMethodEnabled('upi') && (isMethodEnabled('creditCard') || isMethodEnabled('debitCard') || isMethodEnabled('netBanking')) && (
-                                  <div className="hidden md:block w-px h-8 bg-stone-200 mx-1" />
-                                )}
-                                <div className="flex flex-wrap gap-2.5">
-                                  {(isMethodEnabled('creditCard') || isMethodEnabled('debitCard')) && (
-                                    <>
-                                      <LogoBox><VisaLogo /></LogoBox>
-                                      <LogoBox><MastercardLogo /></LogoBox>
-                                      <LogoBox><RuPayLogo /></LogoBox>
-                                    </>
-                                  )}
-                                  {isMethodEnabled('netBanking') && (
-                                    <LogoBox>
-                                      <div className="flex items-center gap-1.5">
-                                        <Landmark className="h-4 w-4 text-stone-500" />
-                                        <span className="text-[8px] font-black uppercase text-stone-500 tracking-tight">Net Bank</span>
-                                      </div>
-                                    </LogoBox>
-                                  )}
+                                <div className="bg-white border border-stone-100 rounded-lg px-2 py-1 flex items-center justify-center min-w-[50px] h-8 shadow-sm">
+                                  <span className="text-[10px] font-black text-[#00baf2]">Paytm</span>
                                 </div>
                               </div>
-
-                              <p className="text-[11px] font-black uppercase tracking-[0.2em] text-stone-400">
-                                {isMethodEnabled('upi') && "UPI"}
-                                {isMethodEnabled('upi') && (isMethodEnabled('creditCard') || isMethodEnabled('debitCard')) && "  |  "}
-                                {(isMethodEnabled('creditCard') || isMethodEnabled('debitCard')) && "Credit & Debit Cards"}
-                                {((isMethodEnabled('creditCard') || isMethodEnabled('debitCard')) && isMethodEnabled('netBanking')) && "  |  "}
-                                {isMethodEnabled('netBanking') && "Net Banking"}
-                                {isMethodEnabled('wallets') && "  |  Wallets"}
-                                {"  |  and more"}
-                              </p>
+                              <p className="text-[11px] font-black uppercase tracking-[0.2em] text-stone-400 mt-4">UPI  |  Credit & Debit Cards  |  Net Banking  |  Wallets  |  and more</p>
                             </div>
                           </div>
                         </div>
@@ -600,24 +518,26 @@ export default function CheckoutPage() {
                       </div>
                     )}
 
-                    <div className="pt-2 flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
-                        <span>Shipping Cost</span>
-                        {totals.totalShipping > 0 ? (
-                          <span className="text-stone-300 tabular-nums">{formatINR(totals.totalShipping)}</span>
-                        ) : (
-                          <span className={cn(
-                            "font-black uppercase text-[10px] tracking-widest px-2 py-0.5 rounded-full",
-                            totals.hasDistanceBased ? "bg-primary/20 text-primary" : "text-primary"
-                          )}>
-                            {totals.hasDistanceBased ? 'Separate' : 'FREE'}
-                          </span>
+                    <div className="pt-2 flex flex-col space-y-2">
+                        <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                            <span>SHIPPING COST</span>
+                            {totals.totalShipping > 0 ? (
+                              <span className="text-stone-300 tabular-nums">{formatINR(totals.totalShipping)}</span>
+                            ) : (
+                              <span className={cn(
+                                "font-black uppercase text-[10px] tracking-widest px-2 py-0.5 rounded-full",
+                                totals.hasDistanceBased ? "bg-primary/20 text-primary" : "text-primary"
+                              )}>
+                                {totals.hasDistanceBased ? 'SEPARATE' : 'FREE'}
+                              </span>
+                            )}
+                        </div>
+                        {totals.hasDistanceBased && (
+                          <p className="text-[10px] text-primary/80 font-medium italic leading-relaxed animate-in fade-in slide-in-from-top-1">
+                            Shipping cost will depend on distance, weight and quantity. Which will have to be paid separately by the customer.
+                          </p>
                         )}
                     </div>
-                    {totals.hasDistanceBased && (
-                      <p className="text-[10px] text-stone-500 font-medium italic leading-relaxed animate-in fade-in slide-in-from-top-1">
-                        Shipping cost will depend on distance, weight and quantity. Which will have to be paid separately by the customer.
-                      </p>
-                    )}
                   </div>
                   <Separator className="bg-white/5" />
                   <div className="flex justify-between items-baseline pt-2">
