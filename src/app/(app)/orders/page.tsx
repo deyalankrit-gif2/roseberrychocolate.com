@@ -15,7 +15,10 @@ import {
   Smartphone,
   AlertTriangle,
   X,
-  CheckCircle2
+  CheckCircle2,
+  Eye,
+  FileText,
+  Calendar
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -29,7 +32,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { useCollection, useFirestore, useAuth } from '@/firebase';
-import { collection, doc, updateDoc, arrayUnion, deleteDoc } from 'firebase/firestore';
+import { collection, doc, updateDoc, arrayUnion, deleteDoc, deleteField } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Textarea } from '@/components/ui/textarea';
@@ -48,13 +51,15 @@ export default function OrdersPage() {
   const { data: products } = useCollection<Product>(productsQuery);
 
   const [viewingOrder, setViewingOrder] = useState<Order | null>(null);
+  const [viewingNote, setViewingNote] = useState<Order | null>(null);
   const [statusToUpdate, setStatusToUpdate] = useState<{ id: string, status: Order['deliveryStatus'] } | null>(null);
   const [statusReason, setStatusReason] = useState('');
   const [isCleaningUp, setIsCleaningUp] = useState(false);
   
-  // Deletion Security State
-  const [orderToDelete, setOrderToDelete] = useState<Order | null>(null);
-  const [deleteStep, setDeleteStep] = useState<'none' | 'warning' | 'verification'>('none');
+  // Unified Security Operation State
+  const [securityOp, setSecurityOp] = useState<{ type: 'order' | 'note', target: Order } | null>(null);
+  const [securityStep, setSecurityStep] = useState<'none' | 'warning' | 'verification'>('none');
+  
   const [otp, setOtp] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
@@ -78,13 +83,13 @@ export default function OrdersPage() {
     }
   };
 
-  const handleStartDeleteFlow = (order: Order) => {
-    setOrderToDelete(order);
-    setDeleteStep('warning');
+  const handleStartSecurityFlow = (target: Order, type: 'order' | 'note') => {
+    setSecurityOp({ type, target });
+    setSecurityStep('warning');
   };
 
   const handleContinueToVerification = async () => {
-    if (!auth) return;
+    if (!auth || !securityOp) return;
     setIsVerifying(true);
     
     try {
@@ -94,7 +99,7 @@ export default function OrdersPage() {
       
       const result = await signInWithPhoneNumber(auth, '+919830983392', verifier);
       setConfirmationResult(result);
-      setDeleteStep('verification');
+      setSecurityStep('verification');
       toast({ title: 'Verification Sent', description: 'OTP has been sent to +91 98309 83392.' });
     } catch (error: any) {
       console.error(error);
@@ -108,23 +113,28 @@ export default function OrdersPage() {
     }
   };
 
-  const handleVerifyAndDestroy = async () => {
-    if (!confirmationResult || !orderToDelete) return;
+  const handleVerifyAndExecute = async () => {
+    if (!confirmationResult || !securityOp || !firestore) return;
     setIsVerifying(true);
 
     try {
       await confirmationResult.confirm(otp);
       
-      // Perform actual deletion
-      if (!firestore) return;
-      const orderRef = doc(firestore, 'orders', orderToDelete.id);
+      const orderRef = doc(firestore, 'orders', securityOp.target.id);
       
-      await deleteDoc(orderRef);
-      toast({ title: 'Order Destroyed', description: `Order ${orderToDelete.id} has been permanently removed.` });
+      if (securityOp.type === 'order') {
+        await deleteDoc(orderRef);
+        toast({ title: 'Order Destroyed', description: `Order ${securityOp.target.id} has been permanently removed.` });
+      } else {
+        await updateDoc(orderRef, { statusReason: deleteField() });
+        toast({ title: 'Note Removed', description: `Status note for ${securityOp.target.id} has been cleared.` });
+        if (viewingNote?.id === securityOp.target.id) setViewingNote(null);
+        if (viewingOrder?.id === securityOp.target.id) setViewingOrder({ ...viewingOrder, statusReason: undefined });
+      }
       
       // Reset flow
-      setDeleteStep('none');
-      setOrderToDelete(null);
+      setSecurityStep('none');
+      setSecurityOp(null);
       setOtp('');
       setConfirmationResult(null);
     } catch (error) {
@@ -134,9 +144,9 @@ export default function OrdersPage() {
     }
   };
 
-  const handleCancelDelete = () => {
-    setDeleteStep('none');
-    setOrderToDelete(null);
+  const handleCancelSecurity = () => {
+    setSecurityStep('none');
+    setSecurityOp(null);
     setOtp('');
     setConfirmationResult(null);
   };
@@ -253,24 +263,26 @@ export default function OrdersPage() {
     <>
       <div id="recaptcha-container"></div>
 
-      {/* Security Deletion Workflow */}
-      <Dialog open={deleteStep !== 'none'} onOpenChange={(open) => !open && handleCancelDelete()}>
+      {/* Unified Security Workflow Dialog */}
+      <Dialog open={securityStep !== 'none'} onOpenChange={(open) => !open && handleCancelSecurity()}>
         <DialogContent className="sm:max-w-md rounded-[2.5rem] border-none shadow-2xl p-0 overflow-hidden">
-          {deleteStep === 'warning' ? (
+          {securityStep === 'warning' ? (
             <>
               <div className="bg-destructive/10 p-8 border-b border-destructive/20">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-headline flex items-center gap-3 text-destructive">
                     <AlertTriangle className="h-8 w-8" />
-                    Permanent Deletion
+                    {securityOp?.type === 'order' ? 'Permanent Deletion' : 'Protected Note Removal'}
                   </DialogTitle>
-                  <DialogDescription className="text-stone-600 font-medium pt-2">
-                    You are attempting to permanently remove order <strong className="text-stone-900">{orderToDelete?.id}</strong>. This record will be destroyed and cannot be recovered.
+                  <DialogDescription className="text-stone-600 font-medium pt-2 leading-relaxed">
+                    {securityOp?.type === 'order' 
+                      ? `You are attempting to permanently remove order ${securityOp.target.id}. This record will be destroyed and cannot be recovered.` 
+                      : `You are attempting to remove a protected status reason for order ${securityOp?.target.id}. This action requires administrative verification.`}
                   </DialogDescription>
                 </DialogHeader>
               </div>
               <div className="p-10 flex gap-4">
-                 <Button variant="ghost" onClick={handleCancelDelete} className="flex-1 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest">Abort</Button>
+                 <Button variant="ghost" onClick={handleCancelSecurity} className="flex-1 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest">Abort</Button>
                  <Button 
                   variant="destructive" 
                   className="flex-2 px-10 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-destructive/20" 
@@ -309,13 +321,13 @@ export default function OrdersPage() {
                     </div>
                  </div>
                  <div className="flex gap-4">
-                    <Button variant="ghost" onClick={handleCancelDelete} className="flex-1 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest">Discard</Button>
+                    <Button variant="ghost" onClick={handleCancelSecurity} className="flex-1 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest">Discard</Button>
                     <Button 
                       disabled={otp.length < 6 || isVerifying}
-                      onClick={handleVerifyAndDestroy}
+                      onClick={handleVerifyAndExecute}
                       className="flex-2 px-10 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-primary/20" 
                     >
-                      {isVerifying ? <Loader2 className="animate-spin h-4 w-4" /> : 'Authorize Deletion'}
+                      {isVerifying ? <Loader2 className="animate-spin h-4 w-4" /> : (securityOp?.type === 'order' ? 'Authorize Deletion' : 'Confirm Removal')}
                     </Button>
                  </div>
               </div>
@@ -364,32 +376,89 @@ export default function OrdersPage() {
         </DialogContent>
       </Dialog>
 
+      {/* View Note Dialog */}
+      <Dialog open={!!viewingNote} onOpenChange={(open) => !open && setViewingNote(null)}>
+        <DialogContent className="sm:max-w-md rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl">
+          {viewingNote && (
+            <>
+              <div className="bg-stone-900 text-white p-8">
+                <DialogHeader>
+                    <div className="flex items-center gap-3 text-primary mb-2">
+                        <MessageSquare className="h-6 w-6" />
+                        <span className="text-[10px] font-black uppercase tracking-[0.4em]">Internal Logistics Log</span>
+                    </div>
+                    <DialogTitle className="text-3xl font-headline">Status Note</DialogTitle>
+                    <DialogDescription className="text-stone-400">Attached context for {viewingNote.id.replace('ORD', 'INV')}</DialogDescription>
+                </DialogHeader>
+              </div>
+              <div className="p-10 space-y-8">
+                <div className="bg-muted/30 p-8 rounded-[2rem] border-2 border-dashed relative">
+                    <p className="text-lg text-stone-700 italic leading-relaxed">"{viewingNote.statusReason}"</p>
+                    <div className="absolute -bottom-3 right-8">
+                        <Badge variant="outline" className={cn("rounded-full border-2", getStatusBadgeVariant(viewingNote.deliveryStatus))}>
+                            {viewingNote.deliveryStatus}
+                        </Badge>
+                    </div>
+                </div>
+                <div className="flex gap-4 pt-2">
+                    <Button variant="ghost" onClick={() => setViewingNote(null)} className="flex-1 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest">Close</Button>
+                    <Button 
+                      variant="destructive" 
+                      className="flex-2 px-8 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-lg"
+                      onClick={() => handleStartSecurityFlow(viewingNote, 'note')}
+                    >
+                        <ShieldAlert className="mr-2 h-4 w-4" /> Secure Remove
+                    </Button>
+                </div>
+              </div>
+              <div className="p-4 bg-stone-50 text-center border-t">
+                <p className="text-[7px] font-black uppercase tracking-[0.5em] text-stone-300">Protected Administrative Record</p>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={!!viewingOrder} onOpenChange={(open) => !open && setViewingOrder(null)}>
         {viewingOrder && (
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader><DialogTitle>Order Details</DialogTitle></DialogHeader>
-            <div className="py-4 space-y-4">
-                <div><h4 className="font-semibold">Customer</h4><p className="text-muted-foreground">{viewingOrder.customerName}</p></div>
-                <div><h4 className="font-semibold">Products</h4>
-                    <ul className="list-disc list-inside text-muted-foreground">
-                        {viewingOrder.products.map(p => (<li key={p.productId}>{getProductName(p.productId)} x {p.quantity}</li>))}
+          <DialogContent className="sm:max-w-md rounded-[2rem]">
+            <DialogHeader><DialogTitle className="text-2xl font-headline">Order Details</DialogTitle></DialogHeader>
+            <div className="py-4 space-y-6">
+                <div className="space-y-1">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Customer</h4>
+                    <p className="font-bold">{viewingOrder.customerName}</p>
+                </div>
+                <div className="space-y-2">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Artisan Products</h4>
+                    <ul className="list-disc list-inside text-sm text-stone-600 space-y-1">
+                        {viewingOrder.products.map(p => (<li key={p.productId}>{getProductName(p.productId)} <span className="text-stone-400 font-bold ml-1">x {p.quantity}</span></li>))}
                     </ul>
                 </div>
                 <Separator />
-                <div className="flex justify-between items-center"><h4 className="font-semibold">Total Amount</h4><p className="font-semibold">{formatINR(viewingOrder.totalAmount)}</p></div>
-                <div className="flex justify-between items-center"><h4 className="font-semibold">Current Workflow Status</h4><Badge variant={getStatusBadgeVariant(viewingOrder.deliveryStatus)}>{viewingOrder.deliveryStatus}</Badge></div>
+                <div className="flex justify-between items-center"><h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total Investment</h4><p className="text-lg font-black text-primary tabular-nums">{formatINR(viewingOrder.totalAmount)}</p></div>
+                <div className="flex justify-between items-center"><h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Lifecycle Stage</h4><Badge variant={getStatusBadgeVariant(viewingOrder.deliveryStatus)} className="rounded-full px-3">{viewingOrder.deliveryStatus}</Badge></div>
                 
                 {viewingOrder.statusReason && (
-                   <div className="bg-muted p-3 rounded-lg flex gap-3">
-                      <MessageSquare className="h-4 w-4 shrink-0 mt-1 text-muted-foreground" />
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Status Reason</p>
-                        <p className="text-sm italic">{viewingOrder.statusReason}</p>
+                   <div className="bg-muted p-5 rounded-2xl border-2 border-dashed flex flex-col gap-4">
+                      <div className="flex items-start gap-3">
+                         <MessageSquare className="h-4 w-4 shrink-0 mt-1 text-primary" />
+                         <div className="flex-1">
+                            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Status Note</p>
+                            <p className="text-sm italic text-stone-700 leading-relaxed">"{viewingOrder.statusReason}"</p>
+                         </div>
                       </div>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="self-end text-[8px] font-black uppercase tracking-widest text-stone-400 hover:text-destructive h-7"
+                        onClick={() => handleStartSecurityFlow(viewingOrder, 'note')}
+                      >
+                         <Trash2 className="h-3 w-3 mr-1.5" /> Remove Note
+                      </Button>
                    </div>
                 )}
             </div>
-            <DialogFooter><DialogClose asChild><Button type="button" variant="secondary">Close</Button></DialogClose></DialogFooter>
+            <DialogFooter><DialogClose asChild><Button type="button" variant="secondary" className="rounded-xl w-full">Close Portal</Button></DialogClose></DialogFooter>
           </DialogContent>
         )}
       </Dialog>
@@ -410,23 +479,27 @@ export default function OrdersPage() {
           )
         }
       />
-      <Card>
-        <CardContent>
+      <Card className="rounded-[2rem] overflow-hidden border-none shadow-xl">
+        <CardContent className="p-0">
           <Table>
-            <TableHeader><TableRow><TableHead>Order ID</TableHead><TableHead>Customer</TableHead><TableHead>Date</TableHead><TableHead>Total</TableHead><TableHead>Status</TableHead><TableHead><span className="sr-only">Actions</span></TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow className="bg-muted/10"><TableHead className="p-6 uppercase text-[10px] font-black tracking-widest">Order Identity</TableHead><TableHead className="p-6 uppercase text-[10px] font-black tracking-widest">Customer</TableHead><TableHead className="p-6 uppercase text-[10px] font-black tracking-widest">Date</TableHead><TableHead className="p-6 uppercase text-[10px] font-black tracking-widest">Total</TableHead><TableHead className="p-6 uppercase text-[10px] font-black tracking-widest">Status</TableHead><TableHead className="p-6 text-right"><span className="sr-only">Actions</span></TableHead></TableRow></TableHeader>
             <TableBody>
               {orders?.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell className="font-medium">{order.id}</TableCell>
-                  <TableCell>{order.customerName}</TableCell>
-                  <TableCell>{order.orderDate}</TableCell>
-                  <TableCell>{formatINR(order.totalAmount)}</TableCell>
-                  <TableCell><Badge variant={getStatusBadgeVariant(order.deliveryStatus)}>{order.deliveryStatus}</Badge></TableCell>
-                  <TableCell>
+                <TableRow key={order.id} className="group hover:bg-muted/5 transition-colors">
+                  <TableCell className="p-6 font-mono text-xs font-bold text-primary">{order.id}</TableCell>
+                  <TableCell className="p-6 font-medium">{order.customerName}</TableCell>
+                  <TableCell className="p-6 text-xs text-stone-500">{order.orderDate}</TableCell>
+                  <TableCell className="p-6 font-bold">{formatINR(order.totalAmount)}</TableCell>
+                  <TableCell className="p-6"><Badge variant={getStatusBadgeVariant(order.deliveryStatus)} className="rounded-full px-3">{order.deliveryStatus}</Badge></TableCell>
+                  <TableCell className="p-6 text-right">
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild><Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-56 max-h-[350px] overflow-y-auto custom-scrollbar">
+                      <DropdownMenuTrigger asChild><Button variant="ghost" className="h-8 w-8 p-0 rounded-xl"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-64 max-h-[350px] overflow-y-auto custom-scrollbar rounded-xl border-2">
                         <DropdownMenuItem onClick={() => setViewingOrder(order)} className="text-green-600 focus:text-green-600 font-bold">1. View Order Details</DropdownMenuItem>
+                        {order.statusReason && (
+                          <DropdownMenuItem onClick={() => setViewingNote(order)} className="text-primary font-bold">View Status Note</DropdownMenuItem>
+                        )}
+                        <Separator className="my-1" />
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')}>2. Order Confirmed</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')}>3. Sent for Production</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')}>4. Production Started</DropdownMenuItem>
@@ -441,7 +514,7 @@ export default function OrdersPage() {
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className="text-amber-500 focus:text-amber-500 font-bold">13. Order On Hold</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className="text-destructive focus:text-destructive font-bold">14. Order Rejected</DropdownMenuItem>
                         <Separator className="my-1" />
-                        <DropdownMenuItem onClick={() => handleStartDeleteFlow(order)} className="text-destructive">
+                        <DropdownMenuItem onClick={() => handleStartSecurityFlow(order, 'order')} className="text-destructive">
                           <Trash2 className="h-4 w-4" /> 15. Delete Order
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -451,7 +524,12 @@ export default function OrdersPage() {
               ))}
               {orders && orders.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-24 text-center text-muted-foreground italic">No orders found.</TableCell>
+                  <TableCell colSpan={6} className="h-64 text-center text-muted-foreground italic">
+                     <div className="flex flex-col items-center gap-2 opacity-30">
+                        <FileText className="h-10 w-10" />
+                        <p className="font-headline text-lg">The order log is silent.</p>
+                     </div>
+                  </TableCell>
                 </TableRow>
               )}
             </TableBody>
