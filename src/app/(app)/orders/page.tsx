@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { MoreHorizontal, Loader2, MessageSquare } from 'lucide-react';
+import { MoreHorizontal, Loader2, MessageSquare, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
@@ -38,24 +38,25 @@ export default function OrdersPage() {
   const [statusReason, setStatusReason] = useState('');
   const { toast } = useToast();
 
-  // --- DATA CLEANUP LOGIC - KEEP ONLY TOPMOST ---
-  const cleanupPerformed = useRef(false);
-  useEffect(() => {
-    if (!ordersLoading && orders && orders.length > 1 && firestore && !cleanupPerformed.current) {
-      cleanupPerformed.current = true;
-      const [, ...others] = orders;
-      others.forEach(async (order) => {
-        try {
-          await deleteDoc(doc(firestore, 'orders', order.id));
-        } catch (e) {
-          console.error('Failed to delete order:', order.id, e);
-        }
-      });
-    }
-  }, [orders, ordersLoading, firestore]);
-
   const getProductName = (productId: string) => {
     return products?.find(p => p.id === productId)?.name || 'Unknown Product';
+  };
+
+  const handleDeleteOrder = (orderId: string) => {
+    if (!firestore) return;
+    const orderRef = doc(firestore, 'orders', orderId);
+    
+    deleteDoc(orderRef)
+      .then(() => {
+        toast({ title: 'Order Removed', description: `Order ${orderId} has been deleted.` });
+      })
+      .catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: orderRef.path,
+          operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
   };
 
   const handleUpdateStatus = (orderId: string, status: Order['deliveryStatus'], reason?: string) => {
@@ -208,6 +209,10 @@ export default function OrdersPage() {
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'New Order for Production')}>Sent for Production</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')}>Order On Hold</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className="text-destructive">Order Rejected</DropdownMenuItem>
+                        <Separator className="my-1" />
+                        <DropdownMenuItem onClick={() => handleDeleteOrder(order.id)} className="text-destructive">
+                          <Trash2 className="mr-2 h-4 w-4" /> Delete Order
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

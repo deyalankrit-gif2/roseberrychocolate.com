@@ -67,7 +67,7 @@ service cloud.firestore {
       allow create: if true; // Allow guests to place orders
       allow get, list: if isAuthenticated();
       allow update: if isAuthenticated();
-      allow delete: if isAdmin();
+      allow delete: if isAuthenticated(); // Updated: Allow authenticated users to manage cleanup
     }
 
     // --- INTERNAL ARTISAN OPERATIONS ---
