@@ -45,7 +45,7 @@ function FacilityMainCard({ facility, index }: { facility: Facility; index: numb
     if (isExpanded) {
       timerRef.current = setTimeout(() => {
         setIsExpanded(false);
-      }, 8000); // Updated timeout to 8 seconds
+      }, 8000); 
     }
   }, [isExpanded, clearCollapseTimer]);
 
@@ -100,7 +100,7 @@ function FacilityMainCard({ facility, index }: { facility: Facility; index: numb
           <div className="relative">
             <motion.div
               initial={false}
-              animate={{ height: isExpanded ? 'auto' : '4.5rem' }} // approx 3 lines for base text
+              animate={{ height: isExpanded ? 'auto' : '4.5rem' }} 
               className="overflow-hidden"
             >
               <p className={cn(
@@ -182,13 +182,22 @@ export default function InsideRoseberryPage() {
     <div className="min-h-screen bg-stone-50 font-body relative overflow-x-hidden">
       <div className="fixed inset-0 pointer-events-none opacity-[0.03] z-0 bg-[url('https://www.transparenttextures.com/patterns/natural-paper.png')]"></div>
 
-      <header className="sticky top-0 z-50 w-full border-b bg-white/70 backdrop-blur-xl px-6 h-20 flex items-center justify-between shadow-sm">
-        <Link href="/" className="flex items-center gap-3 group">
-          <ArrowLeft className="h-5 w-5 text-stone-400 group-hover:text-primary transition-colors group-hover:-translate-x-1" />
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-stone-400 group-hover:text-stone-900 transition-colors">Return to Home</span>
-        </Link>
-        <div className="flex-1 flex justify-center mr-20">
-          <Logo className="h-10 w-auto" />
+      <header className="sticky top-0 z-50 w-full border-b bg-white/70 backdrop-blur-xl px-6 md:px-10 lg:px-12 h-20 flex items-center shadow-sm">
+        <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
+          <div className="flex-1 flex justify-start">
+            <Link href="/" className="flex items-center gap-3 group">
+              <ArrowLeft className="h-5 w-5 text-stone-400 group-hover:text-primary transition-colors group-hover:-translate-x-1" />
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-stone-400 group-hover:text-stone-900 transition-colors">Return to Home</span>
+            </Link>
+          </div>
+          
+          <div className="flex-1 flex justify-center">
+            <Link href="/">
+              <Logo className="h-10 w-auto" />
+            </Link>
+          </div>
+
+          <div className="flex-1" />
         </div>
       </header>
 

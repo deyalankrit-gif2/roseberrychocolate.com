@@ -68,43 +68,44 @@ export default function LandingPage() {
       
       <div className="fixed top-0 z-50 w-full pt-4 px-4 md:px-8 pointer-events-none">
         <header className="pointer-events-auto max-w-7xl mx-auto border bg-white/70 backdrop-blur-lg rounded-full px-6 md:px-10 h-16 md:h-20 flex items-center shadow-2xl transition-all duration-500">
-          <div className="w-full grid grid-cols-2 lg:grid-cols-12 items-center gap-4 relative z-10">
-            <div className="lg:col-span-3 flex justify-start">
+          <div className="w-full flex items-center justify-between relative z-10">
+            {/* Left: Logo */}
+            <div className="flex-shrink-0">
               <Link href="/" className="hover:scale-105 transition-transform duration-500 block">
                 <Logo className="h-8 md:h-12 w-auto" />
               </Link>
             </div>
 
-            <div className="hidden lg:flex lg:col-span-6 justify-center">
-              <nav className="flex items-center gap-8 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500">
-                <Link href="/" className="relative group hover:text-amber-600 transition-colors duration-300">
-                  Home
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
-                </Link>
-                <Link href="#story" className="relative group hover:text-rose-700 transition-colors duration-300">
-                  Our Story
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-700 transition-all duration-300 group-hover:w-full"></span>
-                </Link>
-                <Link href="/inside-roseberry" className="relative group hover:text-amber-600 transition-colors duration-300">
-                  Inside Roseberry
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
-                </Link>
-                <Link href="/shop" className="relative group hover:text-rose-700 transition-colors duration-300">
-                  Collections
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-700 transition-all duration-300 group-hover:w-full"></span>
-                </Link>
-                <Link href="#reviews" className="relative group hover:text-amber-600 transition-colors duration-300">
-                  Reviews
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
-                </Link>
-                <Link href="#footer" className="relative group hover:text-rose-700 transition-colors duration-300">
-                  Contact
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-700 transition-all duration-300 group-hover:w-full"></span>
-                </Link>
-              </nav>
-            </div>
+            {/* Center: Navigation */}
+            <nav className="hidden lg:flex items-center justify-center gap-x-6 xl:gap-x-10 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500">
+              <Link href="/" className="relative group hover:text-amber-600 transition-colors duration-300">
+                Home
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
+              </Link>
+              <Link href="#story" className="relative group hover:text-rose-700 transition-colors duration-300">
+                Our Story
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-700 transition-all duration-300 group-hover:w-full"></span>
+              </Link>
+              <Link href="/inside-roseberry" className="relative group hover:text-amber-600 transition-colors duration-300">
+                Inside Roseberry
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
+              </Link>
+              <Link href="/shop" className="relative group hover:text-rose-700 transition-colors duration-300">
+                Collections
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-700 transition-all duration-300 group-hover:w-full"></span>
+              </Link>
+              <Link href="#reviews" className="relative group hover:text-amber-600 transition-colors duration-300">
+                Reviews
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
+              </Link>
+              <Link href="#footer" className="relative group hover:text-rose-700 transition-colors duration-300">
+                Contact
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-700 transition-all duration-300 group-hover:w-full"></span>
+              </Link>
+            </nav>
 
-            <div className="lg:col-span-3 flex justify-end">
+            {/* Right: Actions */}
+            <div className="flex-shrink-0">
               <Button 
                 asChild 
                 className="bg-[#3D1E16] hover:bg-[#4A251B] text-[#D4AF37] border border-[#D4AF37]/20 rounded-full h-10 md:h-12 px-6 md:px-8 font-black uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-black/20 transition-all hover:scale-105 active:scale-95 group"
