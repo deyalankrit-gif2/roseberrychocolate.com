@@ -49,8 +49,6 @@ export default function MyOrdersPage() {
   const filteredHistory = (order: Order) => {
     if (!order.history) return [];
     return order.history.filter(h => {
-        // Special case: ready for dispatch might be stored as shippingStatus
-        if (h.status === 'Ready for Dispatch') return !!visibilitySettings?.['Ready for Dispatch'];
         return !!visibilitySettings?.[h.status];
     });
   };
@@ -61,39 +59,35 @@ export default function MyOrdersPage() {
       { id: 'Production in Progress', label: 'Preparation', icon: Clock },
       { id: 'Ready for Dispatch', label: 'Ready', icon: Package },
       { id: 'Dispatched', label: 'Dispatched', icon: Truck },
+      { id: 'Delivered', label: 'Delivered', icon: CheckCircle2 },
     ];
 
     // Source of truth mapping logic
     let effectiveStatus = 'Order Received';
-    const ds = order.deliveryStatus;
+    
+    // Find the latest operational milestone to determine progress, ignoring pauses/rejections
+    const operationalStatus = [...(order.history || [])]
+      .reverse()
+      .find(h => !['Order On Hold', 'Order Rejected', 'Cancelled', 'On Hold', '13. Order On Hold', '14. Order Rejected'].includes(h.status))
+      ?.status || order.deliveryStatus;
+
+    const ds = operationalStatus;
     const ss = order.shippingStatus;
 
-    // Determine lifecycle stage based on combined order and logistics status
-    if (ss === 'Delivered' || ss === 'Dispatched') {
-      effectiveStatus = ss;
-    } else if (ss === 'Ready for Dispatch' || ds === 'Product Ready') {
+    // Determine lifecycle stage based on combined order and logistics status across all 15 stages
+    if (ss === 'Delivered' || ds === 'Product Delivered' || ds === 'Delivered' || ds === '11. Product Delivered') {
+      effectiveStatus = 'Delivered';
+    } else if (ss === 'Dispatched' || ds === 'Product Dispatched' || ds === 'Dispatched' || ds === 'Expected Arrival Date' || ds === '10. Product Dispatched' || ds === '12. Expected Arrival Date') {
+      effectiveStatus = 'Dispatched';
+    } else if (ss === 'Ready for Dispatch' || ds === 'Product Ready' || ds === 'Product Ready for Dispatch' || ds === '8. Product Ready' || ds === '9. Product Ready for Dispatch') {
       effectiveStatus = 'Ready for Dispatch';
-    } else if (['Production Started', 'Production Ongoing', 'Production Complete', 'Product Packaging Complete'].includes(ds)) {
+    } else if (['Sent for Production', 'Production Started', 'Production Ongoing', 'Production Complete', 'Packaging Complete', 'Production in Progress', '3. Sent for Production', '4. Production Started', '5. Production Ongoing', '6. Production Complete', '7. Packaging Complete'].includes(ds)) {
       effectiveStatus = 'Production in Progress';
-    } else if (['New Order', 'Order Confirmed', 'New Order for Production', 'Pending', 'Confirmed'].includes(ds)) {
+    } else {
       effectiveStatus = 'Order Received';
     }
 
-    // Special handling for terminal/broken states
-    if (ss === 'Cancelled' || ds === 'Order Rejected' || ss === 'On Hold' || ds === 'Order On Hold') {
-        const displayStatus = (ss === 'Cancelled' || ds === 'Order Rejected') ? 'Cancelled' : 'On Hold';
-        return (
-            <div className="flex items-center justify-center p-6 md:p-8 bg-stone-50 rounded-2xl border border-stone-100">
-                <Badge variant="outline" className={cn("text-base md:text-lg px-6 md:px-8 py-2 md:py-3 rounded-full border-2", statusColorMap[displayStatus])}>
-                    {displayStatus}
-                </Badge>
-            </div>
-        );
-    }
-
-    // Map 'Delivered' to the final milestone in the timeline for visual completion
-    const statusForIndex = effectiveStatus === 'Delivered' ? 'Dispatched' : effectiveStatus;
-    const currentIndex = steps.findIndex(s => s.id === statusForIndex);
+    const currentIndex = steps.findIndex(s => s.id === effectiveStatus);
 
     return (
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 py-6 md:py-8">
@@ -133,12 +127,10 @@ export default function MyOrdersPage() {
   };
 
   const getOrderStatusVariant = (status: string) => {
-    switch (status) {
-      case 'Order Rejected': return 'bg-red-500/10 text-red-500 border-red-500/20';
-      case 'Order On Hold': return 'bg-amber-500/10 text-amber-500 border-amber-500/20';
-      case 'Order Confirmed': return 'bg-green-500/10 text-green-500 border-green-500/20';
-      default: return 'bg-stone-100 text-stone-500 border-stone-200';
-    }
+    if (status.includes('Rejected')) return 'bg-red-500/10 text-red-500 border-red-500/20';
+    if (status.includes('Hold')) return 'bg-amber-500/10 text-amber-500 border-amber-500/20';
+    if (status.includes('Confirmed')) return 'bg-green-500/10 text-green-500 border-green-500/20';
+    return 'bg-stone-100 text-stone-500 border-stone-200';
   }
 
   if (loading) return (
@@ -215,7 +207,7 @@ export default function MyOrdersPage() {
                   
                   <StatusTimeline order={order} />
 
-                  {(order.shippingStatus === 'Dispatched' || visibilitySettings?.['Expected Arrival Date']) && order.dispatchDetails && (
+                  {(order.shippingStatus === 'Dispatched' || order.shippingStatus === 'Delivered' || order.deliveryStatus.includes('Dispatched') || order.deliveryStatus.includes('Delivered')) && order.dispatchDetails && (
                     <div className="bg-stone-50 rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 border border-stone-100 animate-in zoom-in-95 duration-500">
                         <div className="space-y-6">
                             <div>
@@ -232,7 +224,7 @@ export default function MyOrdersPage() {
                                 <span className="text-[10px] md:text-xs text-stone-500 font-bold uppercase tracking-widest">Left Workshop</span>
                                 <span className="text-xs md:text-sm font-bold">{order.dispatchDetails.dispatchDate}</span>
                             </div>
-                             {visibilitySettings?.['Expected Arrival Date'] && order.dispatchDetails.expectedDeliveryDate && (
+                             {order.dispatchDetails.expectedDeliveryDate && (
                                 <div className="flex justify-between items-center bg-white p-4 rounded-xl md:rounded-2xl shadow-sm border border-primary/20">
                                     <span className="text-[10px] md:text-xs text-primary font-black uppercase tracking-widest">Expected Arrival</span>
                                     <span className="text-xs md:text-sm font-bold text-primary">{order.dispatchDetails.expectedDeliveryDate}</span>
