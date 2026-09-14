@@ -14,7 +14,8 @@ import {
   ShieldCheck, 
   Smartphone,
   AlertTriangle,
-  X
+  X,
+  CheckCircle2
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -200,7 +201,7 @@ export default function OrdersPage() {
     }
 
     // Workflow Synchronization Logic
-    if (status === 'Product Ready' || status === 'Ready for Dispatch') {
+    if (status === 'Product Ready' || status === 'Ready for Dispatch' || status === 'Product Ready for Dispatch') {
       updateData.shippingStatus = 'Ready for Dispatch';
     } else if (status === 'Product Dispatched') {
       updateData.shippingStatus = 'Dispatched';
@@ -326,31 +327,40 @@ export default function OrdersPage() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!statusToUpdate} onOpenChange={(open) => !open && setStatusToUpdate(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Reason for {statusToUpdate?.status}</DialogTitle>
-            <DialogDescription>Please provide a mandatory reason for this status change.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label>Reason</Label>
+      {/* Mandatory Reason Dialog */}
+      <Dialog open={!!statusToUpdate} onOpenChange={(open) => { if (!open) { setStatusToUpdate(null); setStatusReason(''); } }}>
+        <DialogContent className="sm:max-w-md rounded-[2rem] border-none shadow-2xl p-0 overflow-hidden">
+          <div className="bg-muted/30 p-8 border-b">
+             <DialogHeader>
+                <DialogTitle className="text-2xl font-headline flex items-center gap-3">
+                   <MessageSquare className="h-6 w-6 text-primary" />
+                   Reason for {statusToUpdate?.status}
+                </DialogTitle>
+                <DialogDescription className="text-stone-500 font-medium">Please provide a mandatory reason for this status change.</DialogDescription>
+             </DialogHeader>
+          </div>
+          <div className="p-8 space-y-6">
+            <div className="space-y-4">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Notes / Reason</Label>
               <Textarea 
-                placeholder="e.g., Payment verification pending, Stock unavailable..." 
+                placeholder={statusToUpdate?.status === 'Order On Hold' ? "Please enter a reason for putting this order on hold." : "Please enter a reason for rejecting this order."} 
+                className="rounded-xl min-h-[120px] border-2 focus:ring-primary/20"
                 value={statusReason}
                 onChange={(e) => setStatusReason(e.target.value)}
               />
+              {!statusReason.trim() && <p className="text-[10px] text-destructive font-black uppercase tracking-widest animate-pulse">Entry Required before save</p>}
+            </div>
+            <div className="flex gap-4 pt-2">
+                <Button variant="ghost" className="flex-1 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest" onClick={() => { setStatusToUpdate(null); setStatusReason(''); }}>Cancel</Button>
+                <Button 
+                  disabled={!statusReason.trim()} 
+                  onClick={() => statusToUpdate && handleUpdateStatus(statusToUpdate.id, statusToUpdate.status, statusReason)}
+                  className="flex-2 px-10 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-primary/20"
+                >
+                  Confirm & Update
+                </Button>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setStatusToUpdate(null)}>Cancel</Button>
-            <Button 
-              disabled={!statusReason.trim()} 
-              onClick={() => statusToUpdate && handleUpdateStatus(statusToUpdate.id, statusToUpdate.status, statusReason)}
-            >
-              Update Status
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -416,23 +426,23 @@ export default function OrdersPage() {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-56 max-h-[350px] overflow-y-auto custom-scrollbar">
-                        <DropdownMenuItem onClick={() => setViewingOrder(order)} className="text-green-600">View Order Details</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')}>Order Confirmed</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')}>Sent for Production</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')}>Production Started</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Ongoing')}>Production Ongoing</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Complete')}>Production Complete</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Packaging Complete')}>Packaging Complete</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready')}>Product Ready</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready for Dispatch')}>Product Ready for Dispatch</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Dispatched')}>Product Dispatched</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Delivered')}>Product Delivered</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')}>Expected Arrival Date</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className="text-amber-500">Order On Hold</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className="text-destructive">Order Rejected</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setViewingOrder(order)} className="text-green-600 focus:text-green-600 font-bold">1. View Order Details</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')}>2. Order Confirmed</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')}>3. Sent for Production</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')}>4. Production Started</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Ongoing')}>5. Production Ongoing</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Complete')}>6. Production Complete</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Packaging Complete')}>7. Packaging Complete</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready')}>8. Product Ready</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready for Dispatch')}>9. Product Ready for Dispatch</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Dispatched')}>10. Product Dispatched</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Delivered')}>11. Product Delivered</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')}>12. Expected Arrival Date</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className="text-amber-500 focus:text-amber-500 font-bold">13. Order On Hold</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className="text-destructive focus:text-destructive font-bold">14. Order Rejected</DropdownMenuItem>
                         <Separator className="my-1" />
                         <DropdownMenuItem onClick={() => handleStartDeleteFlow(order)} className="text-destructive">
-                          <Trash2 className="h-4 w-4" /> Delete Order
+                          <Trash2 className="h-4 w-4" /> 15. Delete Order
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
