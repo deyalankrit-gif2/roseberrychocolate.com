@@ -135,7 +135,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
             <div className="w-full flex items-center justify-between relative z-10 gap-2 md:gap-4 lg:gap-8">
               
               {/* Left: Logo & Back Button - Adjusted gap to move button left */}
-              <div className="flex shrink-0 items-center justify-start gap-1 md:gap-1.5 mr-2 lg:mr-0 min-w-0">
+              <div className="flex shrink-0 items-center justify-start gap-0.5 mr-2 lg:mr-0 min-w-0">
                 <Link href="/" className="hover:scale-105 transition-transform duration-500 block shrink-0">
                   <Logo className="h-8 md:h-12 w-auto" />
                 </Link>
