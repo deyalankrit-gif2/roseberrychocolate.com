@@ -153,7 +153,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               </div>
 
               {/* Center: Navigation */}
-              <nav className="hidden lg:flex flex-[2] items-center justify-center gap-x-4 xl:gap-x-8 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-4 min-w-0">
+              <nav className="hidden lg:flex items-center justify-center gap-x-4 xl:gap-x-8 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-4 shrink-0">
                 <Link href="/" className="relative group hover:text-amber-600 transition-colors duration-300 whitespace-nowrap">
                   Home
                   <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>

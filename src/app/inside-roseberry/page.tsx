@@ -192,7 +192,7 @@ export default function InsideRoseberryPage() {
             </Link>
           </div>
           
-          <div className="flex-1 flex justify-center">
+          <div className="flex-initial flex justify-center">
             <Link href="/" className="shrink-0">
               <Logo className="h-10 w-auto" />
             </Link>
