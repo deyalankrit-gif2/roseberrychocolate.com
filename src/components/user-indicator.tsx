@@ -83,26 +83,26 @@ export function UserIndicator() {
           {/* Transparent bridge to prevent closure when moving mouse between button and panel */}
           <div className="absolute top-full left-0 w-full h-2 z-30" />
           
-          <div className="absolute top-[calc(100%+8px)] right-0 w-72 bg-white rounded-[2.5rem] shadow-[0_30px_60px_-12px_rgba(0,0,0,0.25)] border border-stone-100 overflow-hidden animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-300 z-40">
-            <div className="p-8 space-y-6">
-              <div className="space-y-4">
+          <div className="absolute top-[calc(100%+8px)] right-0 w-64 bg-white rounded-[2rem] shadow-[0_20px_40px_-10px_rgba(0,0,0,0.2)] border border-stone-100 overflow-hidden animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-300 z-40">
+            <div className="p-6 space-y-4">
+              <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                   <div className="h-10 w-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
-                      <User className="h-5 w-5" />
+                   <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
+                      <User className="h-4.5 w-4.5" />
                    </div>
                    <div className="space-y-0.5">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-stone-400">Account Identity</p>
+                      <p className="text-[9px] font-black uppercase tracking-widest text-stone-400">Account Identity</p>
                       <p className="text-sm font-bold text-stone-900 leading-tight">{displayName}</p>
                    </div>
                 </div>
 
                 <div className="flex items-center gap-3">
-                   <div className="h-10 w-10 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-600">
-                      <ShieldCheck className="h-5 w-5" />
+                   <div className="h-9 w-9 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-600">
+                      <ShieldCheck className="h-4.5 w-4.5" />
                    </div>
                    <div className="space-y-0.5">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-stone-400">Patron Status</p>
-                      <Badge variant="outline" className={cn("text-[9px] font-black uppercase border-none p-0 h-auto tracking-widest", statusColor)}>
+                      <p className="text-[9px] font-black uppercase tracking-widest text-stone-400">Patron Status</p>
+                      <Badge variant="outline" className={cn("text-[8px] font-black uppercase border-none p-0 h-auto tracking-widest", statusColor)}>
                         {statusLabel} Member
                       </Badge>
                    </div>
@@ -111,19 +111,19 @@ export function UserIndicator() {
 
               <Separator className="bg-stone-100" />
 
-              <div className="space-y-4">
-                 <div className="flex items-center gap-4 group/item">
-                    <Phone className="h-4 w-4 text-stone-300 group-hover/item:text-primary transition-colors" />
+              <div className="space-y-3">
+                 <div className="flex items-center gap-3 group/item">
+                    <Phone className="h-3.5 w-3.5 text-stone-300 group-hover/item:text-primary transition-colors" />
                     <div className="flex flex-col">
                       <span className="text-[8px] font-black uppercase tracking-widest text-stone-400">Mobile Number</span>
-                      <span className="text-xs font-bold text-stone-600">{mobileNumber}</span>
+                      <span className="text-[11px] font-bold text-stone-600">{mobileNumber}</span>
                     </div>
                  </div>
-                 <div className="flex items-center gap-4 group/item">
-                    <Mail className="h-4 w-4 text-stone-300 group-hover/item:text-primary transition-colors" />
+                 <div className="flex items-center gap-3 group/item">
+                    <Mail className="h-3.5 w-3.5 text-stone-300 group-hover/item:text-primary transition-colors" />
                     <div className="flex flex-col">
                       <span className="text-[8px] font-black uppercase tracking-widest text-stone-400">Email Address</span>
-                      <span className="text-xs font-bold text-stone-600 break-all">{displayEmail}</span>
+                      <span className="text-[11px] font-bold text-stone-600 break-all">{displayEmail}</span>
                     </div>
                  </div>
               </div>
@@ -131,15 +131,15 @@ export function UserIndicator() {
               <Button 
                 variant="ghost" 
                 onClick={handleLogout}
-                className="w-full h-12 rounded-xl bg-stone-50 hover:bg-rose-50 hover:text-rose-600 text-stone-400 font-black uppercase text-[10px] tracking-[0.2em] transition-all group/logout"
+                className="w-full h-10 rounded-lg bg-stone-50 hover:bg-rose-50 hover:text-rose-600 text-stone-400 font-black uppercase text-[9px] tracking-[0.2em] transition-all group/logout"
               >
-                <LogOut className="mr-2 h-4 w-4 transition-transform group-hover/logout:translate-x-1" />
+                <LogOut className="mr-2 h-3.5 w-3.5 transition-transform group-hover/logout:translate-x-1" />
                 LOG OUT
               </Button>
             </div>
             
-            <div className="bg-stone-50 p-4 text-center border-t border-stone-100">
-               <p className="text-[7px] font-black uppercase tracking-[0.4em] text-stone-300">Secure Artisan Session</p>
+            <div className="bg-stone-50 p-3 text-center border-t border-stone-100">
+               <p className="text-[6px] font-black uppercase tracking-[0.4em] text-stone-300">Secure Artisan Session</p>
             </div>
           </div>
         </>
