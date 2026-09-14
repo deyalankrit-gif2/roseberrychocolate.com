@@ -8,6 +8,7 @@ export type Customer = {
   vipLevel: 'Gold' | 'Platinum' | 'Diamond' | 'Silver';
   totalPurchaseValue: number;
   joinedDate: string;
+  loginCount?: number;
 };
 
 export type UserAccount = {

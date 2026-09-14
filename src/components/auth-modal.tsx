@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -41,7 +42,7 @@ import {
 } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { cn } from '@/lib/utils';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, increment } from 'firebase/firestore';
 
 type AuthView = 'sign-in' | 'sign-up' | 'verify-email' | 'forgot-password' | 'verify-otp';
 type AuthMethod = 'email' | 'mobile';
@@ -202,7 +203,12 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
           vipLevel: 'Silver',
           totalPurchaseValue: 0,
           joinedDate: new Date().toISOString().split('T')[0],
+          loginCount: 1,
         }, { merge: true });
+      } else {
+        await updateDoc(ref, {
+          loginCount: increment(1)
+        });
       }
     } catch (e) {
       console.error('Profile sync failed', e);
