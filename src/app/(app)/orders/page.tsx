@@ -203,9 +203,9 @@ export default function OrdersPage() {
     // Workflow Synchronization Logic
     if (status === 'Product Ready' || status === 'Ready for Dispatch') {
       updateData.shippingStatus = 'Ready for Dispatch';
-    } else if (status === 'Dispatched') {
+    } else if (status === 'Product Dispatched') {
       updateData.shippingStatus = 'Dispatched';
-    } else if (status === 'Delivered') {
+    } else if (status === 'Product Delivered') {
       updateData.shippingStatus = 'Delivered';
     } else if (status === 'Order On Hold') {
       updateData.shippingStatus = 'On Hold';
@@ -301,7 +301,7 @@ export default function OrdersPage() {
                       <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-300" />
                       <Input 
                         placeholder="000000" 
-                        className="h-14 pl-10 rounded-2xl text-center text-2xl tracking-[0.5em] font-black border-2 border-stone-100 focus:border-primary/40 focus:ring-primary/10" 
+                        className="h-14 rounded-2xl text-center text-2xl tracking-[0.5em] font-black border-2 border-stone-100 focus:border-primary/40 focus:ring-primary/10" 
                         maxLength={6}
                         value={otp}
                         onChange={(e) => setOtp(e.target.value)}
@@ -416,18 +416,18 @@ export default function OrdersPage() {
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-56">
+                      <DropdownMenuContent align="end" className="w-56 max-h-[350px] overflow-y-auto custom-scrollbar">
                         <DropdownMenuItem onClick={() => setViewingOrder(order)}>View Order Details</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')}>Order Confirmed</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'New Order for Production')}>Sent for Production</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')}>Sent for Production</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')}>Production Started</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Ongoing')}>Production Ongoing</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Complete')}>Production Complete</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Packaging Complete')}>Packaging Complete</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Packaging Complete')}>Packaging Complete</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready')}>Product Ready</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Ready for Dispatch')}>Product Ready for Dispatch</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Dispatched')}>Product Dispatched</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Delivered')}>Product Delivered</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready for Dispatch')}>Product Ready for Dispatch</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Dispatched')}>Product Dispatched</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Delivered')}>Product Delivered</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')}>Expected Arrival Date</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')}>Order On Hold</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className="text-destructive">Order Rejected</DropdownMenuItem>
