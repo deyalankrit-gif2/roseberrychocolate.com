@@ -31,7 +31,7 @@ export default function SuccessPage() {
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 pt-12">
-        <Button asChild variant="outline" className="h-16 px-12 border-stone-200 text-stone-600 hover:bg-stone-50 shadow-sm">
+        <Button asChild variant="outline" className="h-16 px-12 border-stone-200 text-stone-950 dark:text-stone-50 hover:bg-stone-50 dark:hover:bg-stone-900 shadow-sm font-bold">
           <Link href="/shop">Continue Browsing</Link>
         </Button>
         <Button asChild className="h-16 px-12 shadow-lg shadow-primary/20">
