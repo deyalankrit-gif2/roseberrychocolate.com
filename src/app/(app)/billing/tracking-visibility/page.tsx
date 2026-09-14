@@ -10,19 +10,21 @@ import { Loader2, Eye, ShieldCheck } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 
 const visibilityStatuses = [
-  { id: 'Order Confirmed', label: 'Order Confirmed' },
-  { id: 'Sent for Production', label: 'Sent for Production' },
-  { id: 'Order On Hold', label: 'Order On Hold' },
-  { id: 'Order Rejected', label: 'Order Rejected' },
-  { id: 'Production Started', label: 'Production Started' },
-  { id: 'Production Ongoing', label: 'Production Ongoing' },
-  { id: 'Production Complete', label: 'Production Complete' },
-  { id: 'Product Packaging Complete', label: 'Packaging Complete' },
-  { id: 'Product Ready', label: 'Product Ready' },
-  { id: 'Ready for Dispatch', label: 'Product Ready for Dispatch' },
-  { id: 'Dispatched', label: 'Product Dispatched' },
-  { id: 'Delivered', label: 'Product Delivered' },
-  { id: 'Expected Arrival Date', label: 'Expected Arrival Date' },
+  { id: 'View Order Details', label: '1. View Order Details' },
+  { id: 'Order Confirmed', label: '2. Order Confirmed' },
+  { id: 'Sent for Production', label: '3. Sent for Production' },
+  { id: 'Production Started', label: '4. Production Started' },
+  { id: 'Production Ongoing', label: '5. Production Ongoing' },
+  { id: 'Production Complete', label: '6. Production Complete' },
+  { id: 'Packaging Complete', label: '7. Packaging Complete' },
+  { id: 'Product Ready', label: '8. Product Ready' },
+  { id: 'Product Ready for Dispatch', label: '9. Product Ready for Dispatch' },
+  { id: 'Product Dispatched', label: '10. Product Dispatched' },
+  { id: 'Product Delivered', label: '11. Product Delivered' },
+  { id: 'Expected Arrival Date', label: '12. Expected Arrival Date' },
+  { id: 'Order On Hold', label: '13. Order On Hold' },
+  { id: 'Order Rejected', label: '14. Order Rejected' },
+  { id: 'Delete Order', label: '15. Delete Order' },
 ];
 
 export default function TrackingVisibilityPage() {
