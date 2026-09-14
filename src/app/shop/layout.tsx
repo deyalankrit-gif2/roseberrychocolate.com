@@ -5,9 +5,10 @@ import { usePathname } from 'next/navigation';
 import { Loader2, Home, ArrowLeft } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
-import { useEffect, useState, createContext, useContext } from 'react';
-import { useAuth, useUser } from '@/firebase';
+import { useEffect, useState, createContext, useContext, useMemo } from 'react';
+import { useAuth, useUser, useFirestore, useCollection } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
+import { collection, query, where } from 'firebase/firestore';
 import Image from 'next/image';
 import { Footer } from '@/components/footer';
 import { AuthModal } from '@/components/auth-modal';
@@ -36,6 +37,23 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
 
   const auth = useAuth();
   const { user: firebaseUser, loading: authLoading } = useUser();
+  const firestore = useFirestore();
+
+  // Dynamic tracking count logic - User-specific and filtered for trackable orders
+  const ordersQuery = useMemo(() => {
+    if (!firestore || !firebaseUser?.email) return null;
+    // Derive the customer ID used during checkout
+    const derivedId = `WEB-${firebaseUser.email.split('@')[0].toUpperCase()}`;
+    return query(collection(firestore, 'orders'), where('customerId', '==', derivedId));
+  }, [firestore, firebaseUser?.email]);
+
+  const { data: userOrders } = useCollection<any>(ordersQuery);
+
+  const trackingCount = useMemo(() => {
+    if (!userOrders) return 0;
+    // Only count orders that actually have delivery/order tracking information available (shippingStatus is set)
+    return userOrders.filter(o => !!o.shippingStatus).length;
+  }, [userOrders]);
 
   useEffect(() => {
     const updateCount = () => {
@@ -125,7 +143,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                 {showBackToShop && (
                   <Button 
                     asChild 
-                    className="hidden xl:flex bg-[#3D1E16] hover:bg-[#4A251B] text-[#D4AF37] border border-[#D4AF37]/20 rounded-full h-10 md:h-12 px-6 md:px-8 font-black uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-black/20 transition-all hover:scale-105 active:scale-95 group shrink-0"
+                    className="bg-[#3D1E16] hover:bg-[#4A251B] text-[#D4AF37] border border-[#D4AF37]/20 rounded-full h-10 md:h-12 px-6 md:px-8 font-black uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-black/20 transition-all hover:scale-105 active:scale-95 group shrink-0 ml-4"
                   >
                     <Link href="/shop">
                       <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" /> Back to Shop
@@ -163,7 +181,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               </nav>
 
               {/* Right: Actions */}
-              <div className="flex items-center gap-4 md:gap-7 shrink-0">
+              <div className="flex items-center gap-4 md:gap-6 shrink-0">
                 <UserIndicator />
                 
                 {/* Track Orders */}
@@ -183,6 +201,12 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                         sizes="48px"
                       />
                     </div>
+                    {/* Dynamic Tracking Count Badge */}
+                    {trackingCount > 0 && (
+                      <span className="absolute top-1 right-1 flex h-4 w-4 md:h-5 md:w-5 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-[7px] md:text-[8px] font-black text-white shadow-lg border border-white animate-in zoom-in duration-300 z-20">
+                        {trackingCount}
+                      </span>
+                    )}
                   </Link>
                 </Button>
 
