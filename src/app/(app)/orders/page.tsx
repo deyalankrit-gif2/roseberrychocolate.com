@@ -428,7 +428,7 @@ export default function OrdersPage() {
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Dispatched')}>Product Dispatched</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Delivered')}>Product Delivered</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')}>Expected Arrival Date</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')}>Order On Hold</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className="text-amber-500">Order On Hold</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className="text-destructive">Order Rejected</DropdownMenuItem>
                         <Separator className="my-1" />
                         <DropdownMenuItem onClick={() => handleStartDeleteFlow(order)} className="text-destructive">
