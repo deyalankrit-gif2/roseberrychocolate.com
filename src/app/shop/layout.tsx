@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -6,9 +7,9 @@ import { Loader2, Home, ArrowLeft } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState, createContext, useContext, useMemo } from 'react';
-import { useAuth, useUser, useFirestore, useCollection } from '@/firebase';
+import { useAuth, useUser, useFirestore, useCollection, useDoc } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, doc } from 'firebase/firestore';
 import Image from 'next/image';
 import { Footer } from '@/components/footer';
 import { AuthModal } from '@/components/auth-modal';
@@ -39,20 +40,31 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
   const { user: firebaseUser, loading: authLoading } = useUser();
   const firestore = useFirestore();
 
-  // Dynamic tracking count logic - User-specific and filtered for trackable orders
+  // Fetch customer profile to get the email (needed for customerId derivation)
+  const customerRef = useMemo(() => {
+    if (!firebaseUser || firebaseUser.isAnonymous || !firestore) return null;
+    return doc(firestore, 'customers', firebaseUser.uid);
+  }, [firebaseUser, firestore]);
+  
+  const { data: customerProfile } = useDoc<any>(customerRef as any);
+
+  // Derive the customer ID used during checkout (WEB-EMAILPREFIX)
+  const derivedId = useMemo(() => {
+    const email = firebaseUser?.email || customerProfile?.email;
+    if (!email) return null;
+    return `WEB-${email.split('@')[0].toUpperCase()}`;
+  }, [firebaseUser, customerProfile]);
+
+  // Dynamic tracking count logic - User-specific and includes all placed orders
   const ordersQuery = useMemo(() => {
-    if (!firestore || !firebaseUser?.email) return null;
-    // Derive the customer ID used during checkout
-    const derivedId = `WEB-${firebaseUser.email.split('@')[0].toUpperCase()}`;
+    if (!firestore || !derivedId) return null;
     return query(collection(firestore, 'orders'), where('customerId', '==', derivedId));
-  }, [firestore, firebaseUser?.email]);
+  }, [firestore, derivedId]);
 
   const { data: userOrders } = useCollection<any>(ordersQuery);
 
   const trackingCount = useMemo(() => {
-    if (!userOrders) return 0;
-    // Only count orders that actually have delivery/order tracking information available (shippingStatus is set)
-    return userOrders.filter(o => !!o.shippingStatus).length;
+    return userOrders?.length || 0;
   }, [userOrders]);
 
   useEffect(() => {
@@ -87,7 +99,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
     const initAuth = async () => {
       try {
         // Idempotent initialization of anonymous session if no user exists.
-        // If firebaseUser is already present (from persistence), we skip this.
         if (!firebaseUser) {
           setIsAuthInitializing(true);
           await signInAnonymously(auth);
@@ -102,23 +113,13 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
     initAuth();
   }, [auth, authLoading, firebaseUser]);
 
-  /**
-   * Guards a specific action requiring a verified customer session.
-   * If the customer is already logged in and verified, it proceeds immediately.
-   */
   const requireAuth = (callback: () => void) => {
-    // Detect if current customer is authenticated and not a guest (anonymous)
     const isAuthenticCustomer = firebaseUser && !firebaseUser.isAnonymous;
-    
-    // A customer is considered "successfully logged in" if they have an active non-anonymous session.
-    // We further verify that email users have verified their email, while mobile users are verified by OTP.
     const hasVerifiedIdentity = firebaseUser?.email ? firebaseUser.emailVerified : !!firebaseUser?.phoneNumber;
 
     if (isAuthenticCustomer && hasVerifiedIdentity) {
-      // Identity detected and verified. Reuse existing session.
       callback();
     } else {
-      // Trigger login/verification for guests or unverified sessions.
       setPendingAction(() => callback);
       setIsAuthModalOpen(true);
     }
@@ -131,7 +132,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
     }
   };
 
-  // Wait for initial auth state (anonymous or persistent) to be established.
   const isReady = !authLoading && (!isAuthInitializing || !!firebaseUser);
 
   const showBackToShop = 
@@ -211,7 +211,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                       />
                     </div>
                     {trackingCount > 0 && (
-                      <span className="absolute top-1 right-1 flex h-4 w-4 md:h-5 md:w-5 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-[7px] md:text-[8px] font-black text-white shadow-lg border border-white animate-in zoom-in duration-300 z-20">
+                      <span className="absolute top-1 right-1 flex h-4 w-4 md:h-5 md:w-5 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-primary text-[7px] md:text-[8px] font-black text-white shadow-lg border border-white animate-in zoom-in duration-300 z-20">
                         {trackingCount}
                       </span>
                     )}
