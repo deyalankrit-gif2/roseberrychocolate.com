@@ -12,14 +12,16 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Search, Truck, Package, CheckCircle2, Clock, Send, PackageSearch } from 'lucide-react';
+import { Loader2, Search, Truck, Package, CheckCircle2, Clock, Send, PackageSearch, ShieldAlert } from 'lucide-react';
 import { useCollection, useFirestore } from '@/firebase';
-import { collection, doc, updateDoc } from 'firebase/firestore';
+import { collection, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import type { Order } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const shippingFormSchema = z.object({
   status: z.enum(['Ready for Dispatch', 'Dispatched', 'Delivered', 'Cancelled', 'On Hold']),
@@ -82,7 +84,8 @@ export default function DispatchControlPage() {
         o.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
         o.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (o.id.replace('ORD', 'INV').toLowerCase().includes(searchTerm.toLowerCase()))
-      );
+      )
+      .sort((a, b) => new Date(b.orderDate).getTime() - new Date(a.orderDate).getTime());
   }, [orders, searchTerm]);
 
   const form = useForm<ShippingFormValues>({
@@ -163,6 +166,34 @@ export default function DispatchControlPage() {
       .finally(() => setIsUpdating(false));
   };
 
+  const handleCleanupTracking = async () => {
+    if (!filteredOrders || filteredOrders.length <= 1 || !firestore) return;
+    
+    setIsUpdating(true);
+    // Identify all tracking records EXCEPT the topmost/newest one (first in the filtered list)
+    const itemsToDelete = filteredOrders.slice(1);
+    
+    try {
+      const deletePromises = itemsToDelete.map(order => 
+        deleteDoc(doc(firestore, 'orders', order.id))
+          .catch(async (serverError) => {
+             const permissionError = new FirestorePermissionError({
+               path: doc(firestore, 'orders', order.id).path,
+               operation: 'delete',
+             });
+             errorEmitter.emit('permission-error', permissionError);
+          })
+      );
+
+      await Promise.all(deletePromises);
+      toast({ title: 'Tracking Cleanup Complete', description: `${itemsToDelete.length} tracking records removed. Newest record preserved.` });
+    } catch (e) {
+      console.error('Cleanup failed', e);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
   const StatusTimeline = ({ status }: { status?: string }) => {
     const steps = [
       { id: 'Order Received', icon: Send },
@@ -193,7 +224,22 @@ export default function DispatchControlPage() {
 
   return (
     <>
-      <PageHeader title="Dispatch Control" />
+      <PageHeader 
+        title="Dispatch Control" 
+        actions={
+          filteredOrders.length > 1 && (
+            <Button 
+              variant="destructive" 
+              onClick={handleCleanupTracking} 
+              disabled={isUpdating}
+              className="rounded-xl h-10 px-6 font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-destructive/10"
+            >
+              {isUpdating ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <ShieldAlert className="h-4 w-4 mr-2" />}
+              Artisan Cleanup
+            </Button>
+          )
+        }
+      />
       
       <div className="grid grid-cols-1 gap-8">
         <Card className="rounded-[2rem] border-none shadow-xl bg-card overflow-hidden">
