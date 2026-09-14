@@ -184,28 +184,28 @@ export default function InsideRoseberryPage() {
       <div className="fixed inset-0 pointer-events-none opacity-[0.03] z-0 bg-[url('https://www.transparenttextures.com/patterns/natural-paper.png')]"></div>
 
       <header className="sticky top-0 z-50 w-full border-b bg-white/70 backdrop-blur-xl px-6 md:px-10 lg:px-12 h-20 flex items-center shadow-sm">
-        <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
-          <div className="flex-1 flex justify-start items-center">
+        <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
+          <div className="flex-1 flex justify-start items-center min-w-0">
             <Link href="/" className="flex items-center gap-3 group shrink-0">
               <ArrowLeft className="h-5 w-5 text-stone-400 group-hover:text-primary transition-colors group-hover:-translate-x-1" />
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-stone-400 group-hover:text-stone-900 transition-colors">Return to Home</span>
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-stone-400 group-hover:text-stone-900 transition-colors whitespace-nowrap">Return to Home</span>
             </Link>
           </div>
           
           <div className="flex-1 flex justify-center">
-            <Link href="/">
+            <Link href="/" className="shrink-0">
               <Logo className="h-10 w-auto" />
             </Link>
           </div>
 
-          <div className="flex-1 flex justify-end">
+          <div className="flex-1 flex justify-end min-w-0">
             <UserIndicator />
           </div>
         </div>
       </header>
 
       <main className="relative z-10">
-        <section className="relative h-[80vh] flex flex-col items-center justify-center px-6 overflow-hidden">
+        <section className="relative h-[80vh] flex flex-col items-center justify-center overflow-hidden">
           <Image 
             src={displaySettings.heroImageUrl} 
             alt="Artisan Showcase" 
@@ -215,7 +215,7 @@ export default function InsideRoseberryPage() {
           />
           <div className="absolute inset-0 bg-stone-900/60 backdrop-blur-[2px]"></div>
           
-          <div className="max-w-5xl mx-auto text-center space-y-8 relative z-20 text-white">
+          <div className="max-w-5xl mx-auto text-center space-y-8 relative z-20 text-white px-6">
             <Badge className="bg-primary/20 text-primary border-none px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.5em] backdrop-blur-md">
               {displaySettings.eyebrowText}
             </Badge>

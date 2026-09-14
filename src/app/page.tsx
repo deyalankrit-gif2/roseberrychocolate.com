@@ -69,44 +69,44 @@ export default function LandingPage() {
       
       <div className="fixed top-0 z-50 w-full pt-4 px-4 md:px-8 pointer-events-none">
         <header className="pointer-events-auto max-w-7xl mx-auto border bg-white/70 backdrop-blur-lg rounded-full px-6 md:px-10 h-16 md:h-20 flex items-center shadow-2xl transition-all duration-500">
-          <div className="w-full flex items-center justify-between relative z-10">
+          <div className="w-full flex items-center justify-between relative z-10 gap-4">
             {/* Left: Logo */}
-            <div className="flex-1 flex justify-start items-center">
+            <div className="flex-1 flex justify-start items-center min-w-0">
               <Link href="/" className="hover:scale-105 transition-transform duration-500 block shrink-0">
                 <Logo className="h-8 md:h-12 w-auto" />
               </Link>
             </div>
 
             {/* Center: Navigation */}
-            <nav className="hidden lg:flex flex-1 items-center justify-center gap-x-4 xl:gap-x-8 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-4">
-              <Link href="/" className="relative group hover:text-amber-600 transition-colors duration-300">
+            <nav className="hidden lg:flex flex-[2] items-center justify-center gap-x-4 xl:gap-x-8 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-4 min-w-0">
+              <Link href="/" className="relative group hover:text-amber-600 transition-colors duration-300 whitespace-nowrap">
                 Home
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
               </Link>
-              <Link href="#story" className="relative group hover:text-rose-700 transition-colors duration-300">
+              <Link href="#story" className="relative group hover:text-rose-700 transition-colors duration-300 whitespace-nowrap">
                 Our Story
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-700 transition-all duration-300 group-hover:w-full"></span>
               </Link>
-              <Link href="/inside-roseberry" className="relative group hover:text-amber-600 transition-colors duration-300">
+              <Link href="/inside-roseberry" className="relative group hover:text-amber-600 transition-colors duration-300 whitespace-nowrap">
                 Inside Roseberry
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
               </Link>
-              <Link href="/shop" className="relative group hover:text-rose-700 transition-colors duration-300">
+              <Link href="/shop" className="relative group hover:text-rose-700 transition-colors duration-300 whitespace-nowrap">
                 Collections
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-700 transition-all duration-300 group-hover:w-full"></span>
               </Link>
-              <Link href="#reviews" className="relative group hover:text-amber-600 transition-colors duration-300">
+              <Link href="#reviews" className="relative group hover:text-amber-600 transition-colors duration-300 whitespace-nowrap">
                 Reviews
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
               </Link>
-              <Link href="#footer" className="relative group hover:text-rose-700 transition-colors duration-300">
+              <Link href="#footer" className="relative group hover:text-rose-700 transition-colors duration-300 whitespace-nowrap">
                 Contact
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-700 transition-all duration-300 group-hover:w-full"></span>
               </Link>
             </nav>
 
             {/* Right: Actions */}
-            <div className="flex-1 flex items-center justify-end gap-4 md:gap-6">
+            <div className="flex-1 flex items-center justify-end gap-4 md:gap-6 min-w-0">
               <UserIndicator />
               <Button 
                 asChild 
