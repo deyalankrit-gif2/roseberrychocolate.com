@@ -601,7 +601,7 @@ export default function CheckoutPage() {
                     )}
 
                     <div className="pt-2 flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
-                        <span>Artisan Shipping</span>
+                        <span>Shipping Cost</span>
                         {totals.totalShipping > 0 ? (
                           <span className="text-stone-300 tabular-nums">{formatINR(totals.totalShipping)}</span>
                         ) : (
@@ -613,6 +613,11 @@ export default function CheckoutPage() {
                           </span>
                         )}
                     </div>
+                    {totals.hasDistanceBased && (
+                      <p className="text-[10px] text-stone-500 font-medium italic leading-relaxed animate-in fade-in slide-in-from-top-1">
+                        Shipping cost will depend on distance, weight and quantity. Which will have to be paid separately by the customer.
+                      </p>
+                    )}
                   </div>
                   <Separator className="bg-white/5" />
                   <div className="flex justify-between items-baseline pt-2">
