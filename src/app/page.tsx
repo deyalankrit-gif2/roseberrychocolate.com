@@ -68,7 +68,7 @@ export default function LandingPage() {
       <div className="fixed inset-0 pointer-events-none opacity-[0.03] z-[100] bg-[url('https://www.transparenttextures.com/patterns/natural-paper.png')]"></div>
       
       <div className="fixed top-0 z-50 w-full pt-4 px-4 md:px-8 pointer-events-none">
-        <header className="pointer-events-auto max-w-7xl mx-auto border bg-white/70 backdrop-blur-lg rounded-full px-6 md:px-10 h-16 md:h-20 flex items-center shadow-2xl transition-all duration-500">
+        <header className="pointer-events-auto max-w-7xl mx-auto border bg-white/70 backdrop-blur-lg rounded-full pl-4 md:pl-6 pr-6 md:pr-10 h-16 md:h-20 flex items-center shadow-2xl transition-all duration-500">
           <div className="w-full flex items-center justify-between relative z-10 gap-4">
             {/* Left: Logo */}
             <div className="flex-1 flex justify-start items-center min-w-0">
