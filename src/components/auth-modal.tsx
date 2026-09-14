@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -206,9 +205,18 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
           loginCount: 1,
         }, { merge: true });
       } else {
-        await updateDoc(ref, {
-          loginCount: increment(1)
-        });
+        const existingData = snap.data();
+        // If an old user logs in who doesn't have loginCount yet, 
+        // treat them as returning (Regular) by setting count to at least 2.
+        if (existingData && existingData.loginCount === undefined) {
+          await updateDoc(ref, {
+            loginCount: 2
+          });
+        } else {
+          await updateDoc(ref, {
+            loginCount: increment(1)
+          });
+        }
       }
     } catch (e) {
       console.error('Profile sync failed', e);
