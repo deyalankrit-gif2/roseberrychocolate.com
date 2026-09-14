@@ -190,6 +190,10 @@ export type Order = {
   customerName: string;
   orderDate: string;
   totalAmount: number;
+  taxableAmount?: number;
+  taxType?: 'INTRA' | 'INTER';
+  sellerState?: string;
+  customerState?: string;
   shippingAmount?: number;
   totalGstAmount?: number;
   cgstAmount?: number;

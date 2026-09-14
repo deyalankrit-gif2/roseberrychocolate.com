@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -38,7 +39,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 
-// --- Artisan Payment Logos (Inline SVGs for reliability) ---
+// --- Artisan Payment Logos (Inline SVGs) ---
 
 const UPILogo = () => (
   <svg viewBox="0 0 40 16" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-4 w-auto">
@@ -74,9 +75,6 @@ const checkoutSchema = z.object({
   state: z.string().min(2, 'State is required'),
   zip: z.string().min(6, 'Valid pincode required'),
   paymentMethod: z.enum(['online', 'cod']).default('online'),
-  cardNumber: z.string().optional(),
-  expiry: z.string().optional(),
-  cvv: z.string().optional(),
 });
 
 const INDIAN_STATES = [
@@ -108,14 +106,22 @@ export default function CheckoutPage() {
       state: 'West Bengal',
       zip: '',
       paymentMethod: 'online',
-      cardNumber: '',
-      expiry: '',
-      cvv: '',
     },
   });
 
   const selectedState = form.watch('state');
-  const selectedPaymentMethod = form.watch('paymentMethod');
+
+  // Fetch Business/Seller State from settings
+  const footerSettingsRef = useMemo(() => (firestore ? doc(firestore, 'settings', 'footer') : null), [firestore]);
+  const { data: footerSettings } = useDoc<any>(footerSettingsRef as any);
+  
+  const sellerState = useMemo(() => footerSettings?.address?.state || "West Bengal", [footerSettings]);
+
+  const normalizeState = (s: string) => (s || '').toLowerCase().split(',')[0].replace(/[^a-z0-9]/g, '').trim();
+
+  const isIntraState = useMemo(() => {
+    return normalizeState(selectedState) === normalizeState(sellerState);
+  }, [selectedState, sellerState]);
 
   useEffect(() => {
     setIsClient(true);
@@ -145,6 +151,7 @@ export default function CheckoutPage() {
       discountedSubtotal += itemTotal;
 
       const rate = Number(item.gstRate || 18);
+      // Price is inclusive of GST: BaseValue = Total / (1 + Rate/100)
       const baseValue = itemTotal / (1 + rate / 100);
       const gstAmount = itemTotal - baseValue;
       
@@ -164,6 +171,11 @@ export default function CheckoutPage() {
     const totalGst = Object.values(gstMap).reduce((a, b) => a + b, 0);
     const baseAmount = discountedSubtotal - totalGst;
 
+    const gstBreakdown = Object.entries(gstMap).map(([rate, amount]) => ({
+      rate: Number(rate),
+      amount: amount
+    })).sort((a, b) => b.rate - a.rate);
+
     return {
       originalAmount,
       discountedSubtotal,
@@ -172,7 +184,8 @@ export default function CheckoutPage() {
       totalShipping,
       baseAmount,
       totalGst,
-      hasDistanceBased
+      hasDistanceBased,
+      gstBreakdown
     };
   }, [cart]);
 
@@ -189,7 +202,12 @@ export default function CheckoutPage() {
     setIsLoading(true);
     
     const orderId = `ORD-WEB-${Date.now().toString().slice(-4)}`;
-    const isIntraState = values.state === "West Bengal";
+    const isActuallyIntraState = normalizeState(values.state) === normalizeState(sellerState);
+
+    // Precise GST Split calculation for storage
+    const cgstTotal = isActuallyIntraState ? parseFloat((totals.totalGst / 2).toFixed(2)) : 0;
+    const sgstTotal = isActuallyIntraState ? parseFloat((totals.totalGst - cgstTotal).toFixed(2)) : 0;
+    const igstTotal = isActuallyIntraState ? 0 : totals.totalGst;
 
     const newOrder = {
       id: orderId,
@@ -198,11 +216,15 @@ export default function CheckoutPage() {
       customerPhone: values.phone,
       orderDate: new Date().toISOString().split('T')[0],
       totalAmount: totals.totalAmount,
+      taxableAmount: totals.baseAmount,
       shippingAmount: totals.totalShipping,
       totalGstAmount: totals.totalGst,
-      cgstAmount: isIntraState ? totals.totalGst / 2 : 0,
-      sgstAmount: isIntraState ? totals.totalGst / 2 : 0,
-      igstAmount: isIntraState ? 0 : totals.totalGst,
+      cgstAmount: cgstTotal,
+      sgstAmount: sgstTotal,
+      igstAmount: igstTotal,
+      taxType: isActuallyIntraState ? 'INTRA' : 'INTER',
+      sellerState: sellerState,
+      customerState: values.state,
       hasDistanceBasedShipping: totals.hasDistanceBased,
       paymentMethod: values.paymentMethod,
       products: cart.map(item => ({ 
@@ -272,8 +294,6 @@ export default function CheckoutPage() {
         errorEmitter.emit('permission-error', permissionError);
       });
   }
-
-  const isIntraState = selectedState === "West Bengal";
 
   return (
     <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-1000">
@@ -500,23 +520,28 @@ export default function CheckoutPage() {
                         <span className="text-stone-300 tabular-nums">{formatINR(totals.baseAmount)}</span>
                     </div>
                     
-                    {isIntraState ? (
-                      <>
-                        <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
-                            <span>CGST (Grouped)</span>
-                            <span className="text-stone-300 tabular-nums">{formatINR(totals.totalGst / 2)}</span>
-                        </div>
-                        <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
-                            <span>SGST (Grouped)</span>
-                            <span className="text-stone-300 tabular-nums">{formatINR(totals.totalGst / 2)}</span>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
-                          <span>IGST (Grouped)</span>
-                          <span className="text-stone-300 tabular-nums">{formatINR(totals.totalGst)}</span>
+                    {/* Multi-rate Dynamic GST Groups */}
+                    {totals.gstBreakdown.map((group) => (
+                      <div key={group.rate} className="space-y-2">
+                        {isIntraState ? (
+                          <>
+                            <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                                <span>CGST ({group.rate / 2}%)</span>
+                                <span className="text-stone-300 tabular-nums">{formatINR(group.amount / 2)}</span>
+                            </div>
+                            <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                                <span>SGST ({group.rate / 2}%)</span>
+                                <span className="text-stone-300 tabular-nums">{formatINR(group.amount / 2)}</span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                              <span>IGST ({group.rate}%)</span>
+                              <span className="text-stone-300 tabular-nums">{formatINR(group.amount)}</span>
+                          </div>
+                        )}
                       </div>
-                    )}
+                    ))}
 
                     <div className="pt-2 flex flex-col space-y-2">
                         <div className="flex justify-between text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">
