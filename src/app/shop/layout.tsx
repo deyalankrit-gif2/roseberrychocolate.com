@@ -115,11 +115,22 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
           <header className="pointer-events-auto max-w-7xl mx-auto border bg-white/70 backdrop-blur-lg rounded-full px-6 md:px-10 h-16 md:h-20 flex items-center shadow-2xl transition-all duration-500">
             <div className="w-full grid grid-cols-2 lg:grid-cols-12 items-center gap-4 relative z-10">
               
-              {/* Logo - Left */}
-              <div className="lg:col-span-3 flex justify-start">
+              {/* Logo & Back Button - Left */}
+              <div className="lg:col-span-3 flex justify-start items-center gap-4 md:gap-6">
                 <Link href="/" className="hover:scale-105 transition-transform duration-500 block">
                   <Logo className="h-8 md:h-12 w-auto" />
                 </Link>
+                {/* Back to Shop Button (Visible on Cart/My Orders/Checkout/Product Detail) */}
+                {showBackToShop && (
+                  <Button 
+                    asChild 
+                    className="hidden xl:flex bg-[#3D1E16] hover:bg-[#4A251B] text-[#D4AF37] border border-[#D4AF37]/20 rounded-full h-10 md:h-12 px-6 md:px-8 font-black uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-black/20 transition-all hover:scale-105 active:scale-95 group"
+                  >
+                    <Link href="/shop">
+                      <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" /> Back to Shop
+                    </Link>
+                  </Button>
+                )}
               </div>
 
               {/* Navigation - Center (Visible on Desktop) */}
@@ -155,18 +166,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               {/* Actions - Right */}
               <div className="lg:col-span-3 flex justify-end items-center gap-2 md:gap-4">
                 <div className="flex items-center gap-4 md:gap-6">
-                  {/* Back to Shop Button (Visible on Cart/My Orders/Checkout/Product Detail) */}
-                  {showBackToShop && (
-                    <Button 
-                      asChild 
-                      className="hidden xl:flex bg-[#3D1E16] hover:bg-[#4A251B] text-[#D4AF37] border border-[#D4AF37]/20 rounded-full h-10 md:h-12 px-6 md:px-8 font-black uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-black/20 transition-all hover:scale-105 active:scale-95 group mr-2"
-                    >
-                      <Link href="/shop">
-                        <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" /> Back to Shop
-                      </Link>
-                    </Button>
-                  )}
-
                   {/* Track Orders */}
                   <Button 
                     variant="ghost" 
