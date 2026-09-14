@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, useRef, useEffect } from 'react';
@@ -417,7 +416,7 @@ export default function OrdersPage() {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-56 max-h-[350px] overflow-y-auto custom-scrollbar">
-                        <DropdownMenuItem onClick={() => setViewingOrder(order)}>View Order Details</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setViewingOrder(order)} className="text-green-600">View Order Details</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')}>Order Confirmed</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')}>Sent for Production</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')}>Production Started</DropdownMenuItem>
