@@ -4,16 +4,17 @@ import React, { useMemo } from 'react';
 import { User } from 'lucide-react';
 import { useUser, useFirestore, useDoc } from '@/firebase';
 import { doc } from 'firebase/firestore';
+import { cn } from '@/lib/utils';
 
 /**
  * @fileOverview A premium user status indicator for the web portal.
- * Displays Name and Mobile Number for authenticated patrons.
+ * Displays Name, Status and Mobile Number for authenticated patrons.
  */
 export function UserIndicator() {
   const { user, loading } = useUser();
   const firestore = useFirestore();
   
-  // Reference to the customer document to get name and phone number
+  // Reference to the customer document to get name, phone number and login count
   const customerRef = useMemo(() => {
     if (!user || user.isAnonymous || !firestore) return null;
     return doc(firestore, 'customers', user.uid);
@@ -28,6 +29,12 @@ export function UserIndicator() {
 
   // Use the mobile number from the authenticated user or the profile document
   const mobileNumber = user.phoneNumber || customer?.phoneNumber || customer?.phone || 'No Mobile Number';
+  
+  // Login status logic based on login history
+  const loginCount = customer?.loginCount || 1;
+  const isRegular = loginCount > 1;
+  const statusLabel = isRegular ? "REGULAR" : "NEW USER";
+  const statusColor = isRegular ? "text-amber-500" : "text-green-600";
 
   return (
     <div className="hidden sm:flex items-center gap-3 px-4 py-2 rounded-full bg-white/40 backdrop-blur-md border border-stone-200 shadow-sm animate-in slide-in-from-right-2 duration-700">
@@ -43,7 +50,9 @@ export function UserIndicator() {
             {displayName}
           </p>
         </div>
-        <p className="text-[8px] font-bold text-stone-400 uppercase tracking-widest mt-1 truncate max-w-[120px]">
+        <p className="text-[8px] font-bold text-stone-400 uppercase tracking-widest mt-1 truncate max-w-[180px]">
+          <span className={cn(statusColor)}>{statusLabel}</span>
+          <span className="mx-1">•</span>
           {mobileNumber}
         </p>
       </div>
