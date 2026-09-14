@@ -246,6 +246,10 @@ export default function OrdersPage() {
       setStatusToUpdate({ id: orderId, status });
     } else {
       handleUpdateStatus(orderId, status);
+      // Trigger Shiprocket redirect if "Product Ready for Dispatch" is selected
+      if (status === 'Product Ready for Dispatch') {
+        window.open('https://www.shiprocket.in/', '_blank');
+      }
     }
   };
 
