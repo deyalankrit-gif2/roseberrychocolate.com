@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -18,7 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { useCollection, useFirestore } from '@/firebase';
-import { collection, doc, updateDoc, arrayUnion } from 'firebase/firestore';
+import { collection, doc, updateDoc, arrayUnion, deleteDoc } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Textarea } from '@/components/ui/textarea';
@@ -37,6 +37,22 @@ export default function OrdersPage() {
   const [statusToUpdate, setStatusToUpdate] = useState<{ id: string, status: Order['deliveryStatus'] } | null>(null);
   const [statusReason, setStatusReason] = useState('');
   const { toast } = useToast();
+
+  // --- DATA CLEANUP LOGIC - KEEP ONLY TOPMOST ---
+  const cleanupPerformed = useRef(false);
+  useEffect(() => {
+    if (!ordersLoading && orders && orders.length > 1 && firestore && !cleanupPerformed.current) {
+      cleanupPerformed.current = true;
+      const [, ...others] = orders;
+      others.forEach(async (order) => {
+        try {
+          await deleteDoc(doc(firestore, 'orders', order.id));
+        } catch (e) {
+          console.error('Failed to delete order:', order.id, e);
+        }
+      });
+    }
+  }, [orders, ordersLoading, firestore]);
 
   const getProductName = (productId: string) => {
     return products?.find(p => p.id === productId)?.name || 'Unknown Product';
@@ -112,7 +128,7 @@ export default function OrdersPage() {
 
   return (
     <>
-      <Dialog open={!!statusToUpdate} onOpenChange={(open) => !open && setStatusToUpdate(null)}>
+      <Dialog open={!!statusToUpdate} onOpenChange={(open) => !open && setViewingOrder(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Reason for {statusToUpdate?.status}</DialogTitle>
