@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -14,6 +13,7 @@ import { collection } from 'firebase/firestore';
 import { Badge } from '@/components/ui/badge';
 import { formatINR } from '@/lib/currency';
 import { useShopAuth } from './layout';
+import { cn } from '@/lib/utils';
 
 export default function ShopPage() {
   const firestore = useFirestore();
