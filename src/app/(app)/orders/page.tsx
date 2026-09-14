@@ -258,7 +258,7 @@ export default function OrdersPage() {
     }
   };
 
-  if (ordersLoading) return <div className="flex justify-center p-12"><Loader2 className="animate-spin" /></div>;
+  if (ordersLoading) return <div className="flex justify-center p-12"><Loader2 className="animate-spin h-10 w-10 text-primary" /></div>;
 
   return (
     <>
@@ -343,37 +343,41 @@ export default function OrdersPage() {
       {/* Mandatory Reason Dialog */}
       <Dialog open={!!statusToUpdate} onOpenChange={(open) => { if (!open) { setStatusToUpdate(null); setStatusReason(''); } }}>
         <DialogContent className="sm:max-w-md rounded-[2rem] border-none shadow-2xl p-0 overflow-hidden">
-          <div className="bg-muted/30 p-8 border-b">
-             <DialogHeader>
-                <DialogTitle className="text-2xl font-headline flex items-center gap-3">
-                   <MessageSquare className="h-6 w-6 text-primary" />
-                   Reason for {statusToUpdate?.status}
-                </DialogTitle>
-                <DialogDescription className="text-stone-500 font-medium">Please provide a mandatory reason for this status change.</DialogDescription>
-             </DialogHeader>
-          </div>
-          <div className="p-8 space-y-6">
-            <div className="space-y-4">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Notes / Reason</Label>
-              <Textarea 
-                placeholder={statusToUpdate?.status === 'Order On Hold' ? "Please enter a reason for putting this order on hold." : "Please enter a reason for rejecting this order."} 
-                className="rounded-xl min-h-[120px] border-2 focus:ring-primary/20"
-                value={statusReason}
-                onChange={(e) => setStatusReason(e.target.value)}
-              />
-              {!statusReason.trim() && <p className="text-[10px] text-destructive font-black uppercase tracking-widest animate-pulse">Entry Required before save</p>}
-            </div>
-            <div className="flex gap-4 pt-2">
-                <Button variant="ghost" className="flex-1 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest" onClick={() => { setStatusToUpdate(null); setStatusReason(''); }}>Cancel</Button>
-                <Button 
-                  disabled={!statusReason.trim()} 
-                  onClick={() => statusToUpdate && handleUpdateStatus(statusToUpdate.id, statusToUpdate.status, statusReason)}
-                  className="flex-2 px-10 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-primary/20"
-                >
-                  Confirm & Update
-                </Button>
-            </div>
-          </div>
+          {statusToUpdate && (
+            <>
+              <div className="bg-muted/30 p-8 border-b">
+                 <DialogHeader>
+                    <DialogTitle className="text-2xl font-headline flex items-center gap-3">
+                       <MessageSquare className="h-6 w-6 text-primary" />
+                       Reason for {statusToUpdate.status}
+                    </DialogTitle>
+                    <DialogDescription className="text-stone-500 font-medium">Please provide a mandatory reason for this status change.</DialogDescription>
+                 </DialogHeader>
+              </div>
+              <div className="p-8 space-y-6">
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Notes / Reason</Label>
+                  <Textarea 
+                    placeholder={statusToUpdate.status === 'Order On Hold' ? "Please enter a reason for putting this order on hold." : "Please enter a reason for rejecting this order."} 
+                    className="rounded-xl min-h-[120px] border-2 focus:ring-primary/20"
+                    value={statusReason}
+                    onChange={(e) => setStatusReason(e.target.value)}
+                  />
+                  {!statusReason.trim() && <p className="text-[10px] text-destructive font-black uppercase tracking-widest animate-pulse">Entry Required before save</p>}
+                </div>
+                <div className="flex gap-4 pt-2">
+                    <Button variant="ghost" className="flex-1 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest" onClick={() => { setStatusToUpdate(null); setStatusReason(''); }}>Cancel</Button>
+                    <Button 
+                      disabled={!statusReason.trim()} 
+                      onClick={() => statusToUpdate && handleUpdateStatus(statusToUpdate.id, statusToUpdate.status, statusReason)}
+                      className="flex-2 px-10 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-primary/20"
+                    >
+                      Confirm & Update
+                    </Button>
+                </div>
+              </div>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
@@ -422,43 +426,47 @@ export default function OrdersPage() {
 
       <Dialog open={!!viewingOrder} onOpenChange={(open) => !open && setViewingOrder(null)}>
         <DialogContent className="sm:max-w-md rounded-[2rem]">
-          <DialogHeader><DialogTitle className="text-2xl font-headline">Order Details</DialogTitle></DialogHeader>
-          <div className="py-4 space-y-6">
-              <div className="space-y-1">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Customer</h4>
-                  <p className="font-bold">{viewingOrder.customerName}</p>
-              </div>
-              <div className="space-y-2">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Artisan Products</h4>
-                  <ul className="list-disc list-inside text-sm text-stone-600 space-y-1">
-                      {viewingOrder.products.map(p => (<li key={p.productId}>{getProductName(p.productId)} <span className="text-stone-400 font-bold ml-1">x {p.quantity}</span></li>))}
-                  </ul>
-              </div>
-              <Separator />
-              <div className="flex justify-between items-center"><h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total Investment</h4><p className="text-lg font-black text-primary tabular-nums">{formatINR(viewingOrder.totalAmount)}</p></div>
-              <div className="flex justify-between items-center"><h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Lifecycle Stage</h4><Badge variant={getStatusBadgeVariant(viewingOrder.deliveryStatus)} className="rounded-full px-3">{viewingOrder.deliveryStatus}</Badge></div>
-              
-              {viewingOrder.statusReason && (
-                 <div className="bg-muted p-5 rounded-2xl border-2 border-dashed flex flex-col gap-4">
-                    <div className="flex items-start gap-3">
-                       <MessageSquare className="h-4 w-4 shrink-0 mt-1 text-primary" />
-                       <div className="flex-1">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Status Note</p>
-                          <p className="text-sm italic text-stone-700 leading-relaxed">"{viewingOrder.statusReason}"</p>
-                       </div>
+          {viewingOrder && (
+            <>
+              <DialogHeader><DialogTitle className="text-2xl font-headline">Order Details</DialogTitle></DialogHeader>
+              <div className="py-4 space-y-6">
+                  <div className="space-y-1">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Customer</h4>
+                      <p className="font-bold">{viewingOrder.customerName}</p>
+                  </div>
+                  <div className="space-y-2">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Artisan Products</h4>
+                      <ul className="list-disc list-inside text-sm text-stone-600 space-y-1">
+                          {viewingOrder.products.map(p => (<li key={p.productId}>{getProductName(p.productId)} <span className="text-stone-400 font-bold ml-1">x {p.quantity}</span></li>))}
+                      </ul>
+                  </div>
+                  <Separator />
+                  <div className="flex justify-between items-center"><h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total Investment</h4><p className="text-lg font-black text-primary tabular-nums">{formatINR(viewingOrder.totalAmount)}</p></div>
+                  <div className="flex justify-between items-center"><h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Lifecycle Stage</h4><Badge variant={getStatusBadgeVariant(viewingOrder.deliveryStatus)} className="rounded-full px-3">{viewingOrder.deliveryStatus}</Badge></div>
+                  
+                  {viewingOrder.statusReason && (
+                    <div className="bg-muted p-5 rounded-2xl border-2 border-dashed flex flex-col gap-4">
+                        <div className="flex items-start gap-3">
+                          <MessageSquare className="h-4 w-4 shrink-0 mt-1 text-primary" />
+                          <div className="flex-1">
+                              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Status Note</p>
+                              <p className="text-sm italic text-stone-700 leading-relaxed">"{viewingOrder.statusReason}"</p>
+                          </div>
+                        </div>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="self-end text-[8px] font-black uppercase tracking-widest text-stone-400 hover:text-destructive h-7"
+                          onClick={() => handleStartSecurityFlow(viewingOrder, 'note')}
+                        >
+                          <Trash2 className="h-3 w-3 mr-1.5" /> Remove Note
+                        </Button>
                     </div>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="self-end text-[8px] font-black uppercase tracking-widest text-stone-400 hover:text-destructive h-7"
-                      onClick={() => handleStartSecurityFlow(viewingOrder, 'note')}
-                    >
-                       <Trash2 className="h-3 w-3 mr-1.5" /> Remove Note
-                    </Button>
-                 </div>
-              )}
-          </div>
-          <DialogFooter><DialogClose asChild><Button type="button" variant="secondary" className="rounded-xl w-full">Close Portal</Button></DialogClose></DialogFooter>
+                  )}
+              </div>
+              <DialogFooter><DialogClose asChild><Button type="button" variant="secondary" className="rounded-xl w-full">Close Portal</Button></DialogClose></DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     
@@ -493,29 +501,31 @@ export default function OrdersPage() {
                   <TableCell className="p-6 text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" className="h-8 w-8 p-0 rounded-xl"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-64 max-h-[350px] overflow-y-auto custom-scrollbar rounded-xl border-2">
-                        <DropdownMenuItem onClick={() => setViewingOrder(order)} className="text-green-600 focus:text-green-600 font-bold">1. View Order Details</DropdownMenuItem>
-                        {order.statusReason && (
-                          <DropdownMenuItem onClick={() => setViewingNote(order)} className="text-primary font-bold">View Status Note</DropdownMenuItem>
-                        )}
-                        <Separator className="my-1" />
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')} className={cn(order.deliveryStatus === 'Order Confirmed' && "bg-primary/10 animate-pulse font-bold")}>2. Order Confirmed</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')} className={cn(order.deliveryStatus === 'Sent for Production' && "bg-primary/10 animate-pulse font-bold")}>3. Sent for Production</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')} className={cn(order.deliveryStatus === 'Production Started' && "bg-primary/10 animate-pulse font-bold")}>4. Production Started</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Ongoing')} className={cn(order.deliveryStatus === 'Production Ongoing' && "bg-primary/10 animate-pulse font-bold")}>5. Production Ongoing</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Complete')} className={cn(order.deliveryStatus === 'Production Complete' && "bg-primary/10 animate-pulse font-bold")}>6. Production Complete</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Packaging Complete')} className={cn(order.deliveryStatus === 'Packaging Complete' && "bg-primary/10 animate-pulse font-bold")}>7. Packaging Complete</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready')} className={cn(order.deliveryStatus === 'Product Ready' && "bg-primary/10 animate-pulse font-bold")}>8. Product Ready</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready for Dispatch')} className={cn(order.deliveryStatus === 'Product Ready for Dispatch' && "bg-primary/10 animate-pulse font-bold")}>9. Product Ready for Dispatch</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Dispatched')} className={cn(order.deliveryStatus === 'Product Dispatched' && "bg-primary/10 animate-pulse font-bold")}>10. Product Dispatched</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Delivered')} className={cn(order.deliveryStatus === 'Product Delivered' && "bg-primary/10 animate-pulse font-bold")}>11. Product Delivered</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')} className={cn(order.deliveryStatus === 'Expected Arrival Date' && "bg-primary/10 animate-pulse font-bold")}>12. Expected Arrival Date</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className={cn("text-amber-500 focus:text-amber-500 font-bold", order.deliveryStatus === 'Order On Hold' && "bg-amber-500/10 animate-pulse font-black")}>13. Order On Hold</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className={cn("text-destructive focus:text-destructive font-bold", order.deliveryStatus === 'Order Rejected' && "bg-destructive/10 animate-pulse font-black")}>14. Order Rejected</DropdownMenuItem>
-                        <Separator className="my-1" />
-                        <DropdownMenuItem onClick={() => handleStartSecurityFlow(order, 'order')} className="text-destructive">
-                          <Trash2 className="h-4 w-4" /> 15. Delete Order
-                        </DropdownMenuItem>
+                      <DropdownMenuContent align="end" className="w-72 rounded-xl border-2 shadow-2xl">
+                        <ScrollArea className="h-[400px]">
+                          <DropdownMenuItem onClick={() => setViewingOrder(order)} className="text-green-600 focus:text-green-600 font-bold">1. View Order Details</DropdownMenuItem>
+                          {order.statusReason && (
+                            <DropdownMenuItem onClick={() => setViewingNote(order)} className="text-orange-500 focus:text-orange-500 font-bold">View Status Note</DropdownMenuItem>
+                          )}
+                          <Separator className="my-1" />
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')} className={cn(order.deliveryStatus === 'Order Confirmed' && "bg-primary/10 animate-pulse font-bold")}>2. Order Confirmed</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')} className={cn(order.deliveryStatus === 'Sent for Production' && "bg-primary/10 animate-pulse font-bold")}>3. Sent for Production</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')} className={cn(order.deliveryStatus === 'Production Started' && "bg-primary/10 animate-pulse font-bold")}>4. Production Started</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Ongoing')} className={cn(order.deliveryStatus === 'Production Ongoing' && "bg-primary/10 animate-pulse font-bold")}>5. Production Ongoing</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Complete')} className={cn(order.deliveryStatus === 'Production Complete' && "bg-primary/10 animate-pulse font-bold")}>6. Production Complete</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Packaging Complete')} className={cn(order.deliveryStatus === 'Packaging Complete' && "bg-primary/10 animate-pulse font-bold")}>7. Packaging Complete</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready')} className={cn(order.deliveryStatus === 'Product Ready' && "bg-primary/10 animate-pulse font-bold")}>8. Product Ready</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready for Dispatch')} className={cn(order.deliveryStatus === 'Product Ready for Dispatch' && "bg-primary/10 animate-pulse font-bold")}>9. Product Ready for Dispatch</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Dispatched')} className={cn(order.deliveryStatus === 'Product Dispatched' && "bg-primary/10 animate-pulse font-bold")}>10. Product Dispatched</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Delivered')} className={cn(order.deliveryStatus === 'Product Delivered' && "bg-primary/10 animate-pulse font-bold")}>11. Product Delivered</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')} className={cn(order.deliveryStatus === 'Expected Arrival Date' && "bg-primary/10 animate-pulse font-bold")}>12. Expected Arrival Date</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className={cn("text-yellow-600 focus:text-yellow-600 font-bold", order.deliveryStatus === 'Order On Hold' && "bg-yellow-500/10 animate-pulse font-black")}>13. Order On Hold</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className={cn("text-red-600 focus:text-red-600 font-bold", order.deliveryStatus === 'Order Rejected' && "bg-red-600/10 animate-pulse font-black")}>14. Order Rejected</DropdownMenuItem>
+                          <Separator className="my-1" />
+                          <DropdownMenuItem onClick={() => handleStartSecurityFlow(order, 'order')} className="text-destructive">
+                            <Trash2 className="h-4 w-4" /> 15. Delete Order
+                          </DropdownMenuItem>
+                        </ScrollArea>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
