@@ -185,8 +185,8 @@ export default function InsideRoseberryPage() {
 
       <header className="sticky top-0 z-50 w-full border-b bg-white/70 backdrop-blur-xl px-6 md:px-10 lg:px-12 h-20 flex items-center shadow-sm">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
-          <div className="flex-1 flex justify-start">
-            <Link href="/" className="flex items-center gap-3 group">
+          <div className="flex-1 flex justify-start items-center">
+            <Link href="/" className="flex items-center gap-3 group shrink-0">
               <ArrowLeft className="h-5 w-5 text-stone-400 group-hover:text-primary transition-colors group-hover:-translate-x-1" />
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-stone-400 group-hover:text-stone-900 transition-colors">Return to Home</span>
             </Link>

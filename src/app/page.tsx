@@ -71,14 +71,14 @@ export default function LandingPage() {
         <header className="pointer-events-auto max-w-7xl mx-auto border bg-white/70 backdrop-blur-lg rounded-full px-6 md:px-10 h-16 md:h-20 flex items-center shadow-2xl transition-all duration-500">
           <div className="w-full flex items-center justify-between relative z-10">
             {/* Left: Logo */}
-            <div className="flex-shrink-0">
-              <Link href="/" className="hover:scale-105 transition-transform duration-500 block">
+            <div className="flex-1 flex justify-start items-center">
+              <Link href="/" className="hover:scale-105 transition-transform duration-500 block shrink-0">
                 <Logo className="h-8 md:h-12 w-auto" />
               </Link>
             </div>
 
             {/* Center: Navigation */}
-            <nav className="hidden lg:flex items-center justify-center gap-x-6 xl:gap-x-10 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500">
+            <nav className="hidden lg:flex flex-1 items-center justify-center gap-x-4 xl:gap-x-8 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-4">
               <Link href="/" className="relative group hover:text-amber-600 transition-colors duration-300">
                 Home
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
@@ -106,11 +106,11 @@ export default function LandingPage() {
             </nav>
 
             {/* Right: Actions */}
-            <div className="flex-shrink-0 flex items-center gap-6">
+            <div className="flex-1 flex items-center justify-end gap-4 md:gap-6">
               <UserIndicator />
               <Button 
                 asChild 
-                className="bg-[#3D1E16] hover:bg-[#4A251B] text-[#D4AF37] border border-[#D4AF37]/20 rounded-full h-10 md:h-12 px-6 md:px-8 font-black uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-black/20 transition-all hover:scale-105 active:scale-95 group"
+                className="bg-[#3D1E16] hover:bg-[#4A251B] text-[#D4AF37] border border-[#D4AF37]/20 rounded-full h-10 md:h-12 px-6 md:px-8 font-black uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-black/20 transition-all hover:scale-105 active:scale-95 group shrink-0"
               >
                 <Link href="/shop">
                   Shop Now <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />

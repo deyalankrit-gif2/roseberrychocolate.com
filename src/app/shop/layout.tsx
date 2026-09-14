@@ -135,7 +135,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
             <div className="w-full flex items-center justify-between relative z-10">
               
               {/* Left: Logo & Back Button */}
-              <div className="flex items-center gap-4 xl:gap-8 shrink-0">
+              <div className="flex-1 flex items-center justify-start gap-4 xl:gap-8 min-w-0">
                 <Link href="/" className="hover:scale-105 transition-transform duration-500 block shrink-0">
                   <Logo className="h-8 md:h-12 w-auto" />
                 </Link>
@@ -143,7 +143,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                 {showBackToShop && (
                   <Button 
                     asChild 
-                    className="bg-[#3D1E16] hover:bg-[#4A251B] text-[#D4AF37] border border-[#D4AF37]/20 rounded-full h-10 md:h-12 px-6 md:px-8 font-black uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-black/20 transition-all hover:scale-105 active:scale-95 group shrink-0 ml-4"
+                    className="bg-[#3D1E16] hover:bg-[#4A251B] text-[#D4AF37] border border-[#D4AF37]/20 rounded-full h-10 md:h-12 px-6 md:px-8 font-black uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-black/20 transition-all hover:scale-105 active:scale-95 group shrink-0"
                   >
                     <Link href="/shop">
                       <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" /> Back to Shop
@@ -153,7 +153,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               </div>
 
               {/* Center: Navigation */}
-              <nav className="hidden lg:flex items-center justify-center gap-x-4 xl:gap-x-8 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-4">
+              <nav className="hidden lg:flex flex-1 items-center justify-center gap-x-4 xl:gap-x-8 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-4">
                 <Link href="/" className="relative group hover:text-amber-600 transition-colors duration-300">
                   Home
                   <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
@@ -181,14 +181,14 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               </nav>
 
               {/* Right: Actions */}
-              <div className="flex items-center gap-4 md:gap-6 shrink-0">
+              <div className="flex-1 flex items-center justify-end gap-4 md:gap-6">
                 <UserIndicator />
                 
                 {/* Track Orders */}
                 <Button 
                   variant="ghost" 
                   asChild 
-                  className="relative hover:bg-stone-50 hover:text-primary rounded-full h-10 w-10 md:h-12 md:w-12 p-0 transition-all duration-300 group shadow-sm hover:shadow-md border border-stone-100/50 overflow-hidden"
+                  className="relative hover:bg-stone-50 hover:text-primary rounded-full h-10 w-10 md:h-12 md:w-12 p-0 transition-all duration-300 group shadow-sm hover:shadow-md border border-stone-100/50 overflow-hidden shrink-0"
                 >
                   <Link href="/shop/my-orders" title="Track My Orders">
                     <div className="relative w-full h-full p-2">
@@ -214,7 +214,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                 <Button 
                   variant="ghost" 
                   asChild 
-                  className="relative hover:bg-stone-50 hover:text-primary rounded-full h-10 w-10 md:h-12 md:w-12 p-0 transition-all duration-300 group shadow-sm hover:shadow-md border border-stone-100/50 overflow-hidden"
+                  className="relative hover:bg-stone-50 hover:text-primary rounded-full h-10 w-10 md:h-12 md:w-12 p-0 transition-all duration-300 group shadow-sm hover:shadow-md border border-stone-100/50 overflow-hidden shrink-0"
                 >
                   <Link href="/shop/cart" title="Your Selection Basket">
                     <div className="relative w-full h-full p-2">
@@ -239,7 +239,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                 <Button 
                   variant="ghost" 
                   asChild 
-                  className="lg:hidden h-10 w-10 rounded-full border border-stone-100 p-0 shadow-sm"
+                  className="lg:hidden h-10 w-10 rounded-full border border-stone-100 p-0 shadow-sm shrink-0"
                 >
                   <Link href="/" title="Home">
                     <Home className="h-5 w-5 text-stone-500" />
