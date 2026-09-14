@@ -8,14 +8,14 @@ import { cn } from '@/lib/utils';
 
 /**
  * @fileOverview A premium user status indicator for the web portal.
- * Displays Name, Email, and Artisan Role for authenticated patrons.
+ * Displays Name and Email for authenticated patrons.
  * Logic: First login -> "NEW USER" (Green), Subsequent -> "REGULAR" (Gold).
  */
 export function UserIndicator() {
   const { user, loading } = useUser();
   const firestore = useFirestore();
   
-  // Reference to the customer document to get name and type
+  // Reference to the customer document to get name and login count
   const customerRef = useMemo(() => {
     if (!user || user.isAnonymous || !firestore) return null;
     return doc(firestore, 'customers', user.uid);
@@ -27,7 +27,6 @@ export function UserIndicator() {
   if (loading || !user || user.isAnonymous) return null;
 
   const displayName = customer?.name || user.displayName || user.email?.split('@')[0] || 'Artisan Patron';
-  const displayRole = customer?.customerType || 'Customer';
 
   // Mutually exclusive logic: Exactly one label is determined.
   // First successful login (registration) sets loginCount to 1.
@@ -57,7 +56,7 @@ export function UserIndicator() {
           </span>
         </div>
         <p className="text-[8px] font-bold text-stone-400 uppercase tracking-widest mt-1 truncate max-w-[120px]">
-          {displayRole} • {user.email}
+          {user.email}
         </p>
       </div>
     </div>
