@@ -131,11 +131,11 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
       <div className="min-h-screen flex flex-col bg-stone-50 font-body">
         {/* Floating Header Wrapper */}
         <div className="fixed top-0 z-50 w-full pt-4 px-4 md:px-8 pointer-events-none">
-          <header className="pointer-events-auto max-w-7xl mx-auto border bg-white/70 backdrop-blur-lg rounded-full pl-1 md:pl-2 pr-6 md:pr-10 h-16 md:h-20 flex items-center shadow-2xl transition-all duration-500">
+          <header className="pointer-events-auto max-w-7xl mx-auto border bg-white/70 backdrop-blur-lg rounded-full pl-4 md:pl-6 pr-6 md:pr-10 h-16 md:h-20 flex items-center shadow-2xl transition-all duration-500">
             <div className="w-full flex items-center justify-between relative z-10 gap-2 md:gap-4 lg:gap-8">
               
-              {/* Left: Logo & Back Button */}
-              <div className="flex shrink-0 items-center justify-start gap-2 md:gap-4 mr-2 lg:mr-0 min-w-0">
+              {/* Left: Logo & Back Button - Adjusted gap to move button left */}
+              <div className="flex shrink-0 items-center justify-start gap-1 md:gap-1.5 mr-2 lg:mr-0 min-w-0">
                 <Link href="/" className="hover:scale-105 transition-transform duration-500 block shrink-0">
                   <Logo className="h-8 md:h-12 w-auto" />
                 </Link>
