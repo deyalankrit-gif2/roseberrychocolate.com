@@ -357,6 +357,7 @@ export type Product = {
   isArchived?: boolean;
   deletedAt?: string;
   showOnSweetDelights?: boolean;
+  isCustomizable?: boolean;
 };
 
 export type ProductGallery = {

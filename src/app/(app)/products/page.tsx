@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useRef, useEffect } from 'react';
@@ -37,12 +38,13 @@ import {
   Star,
   Truck,
   Info,
-  BadgePercent
+  BadgePercent,
+  Settings2
 } from 'lucide-react';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -64,6 +66,7 @@ import { CHOCOLATE_TEXTURES, DEFAULT_TEXTURE } from '@/lib/textures';
 import { formatINR } from '@/lib/currency';
 import Link from 'next/link';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Switch } from '@/components/ui/switch';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const SHAPE_CONFIG: Record<string, { fields: { name: string; label: string; placeholder?: string; type: 'number' | 'text' }[] }> = {
@@ -220,6 +223,7 @@ const productFormSchema = z.object({
   subPhoto2: z.string().optional(),
   subPhoto3: z.string().optional(),
   imageHint: z.string().default('artisan chocolate'),
+  isCustomizable: z.boolean().default(false),
 });
 
 type ProductFormValues = z.infer<typeof productFormSchema>;
@@ -253,6 +257,7 @@ export default function ProductsPage() {
   const [productToArchive, setProductToArchive] = useState<Product | null>(null);
   const [deleteInput, setDeleteInput] = useState('');
   const [isArchiving, setIsArchiving] = useState(false);
+  const [activeTab, setActiveTab] = useState<'standard' | 'custom'>('standard');
   
   const { toast } = useToast();
   
@@ -296,6 +301,7 @@ export default function ProductsPage() {
         isArchived: base?.isArchived ?? false,
         weight: base?.weight,
         showOnSweetDelights: base?.showOnSweetDelights ?? false,
+        isCustomizable: base?.isCustomizable ?? false,
       } as Product);
     });
 
@@ -311,6 +317,10 @@ export default function ProductsPage() {
 
     return list.filter(p => !p.isArchived).sort((a, b) => a.name.localeCompare(b.name));
   }, [allProductsRaw, galleries]);
+
+  const filteredProducts = useMemo(() => {
+    return products.filter(p => activeTab === 'custom' ? p.isCustomizable : !p.isCustomizable);
+  }, [products, activeTab]);
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
@@ -340,6 +350,7 @@ export default function ProductsPage() {
       subPhoto2: '',
       subPhoto3: '',
       imageHint: 'artisan chocolate',
+      isCustomizable: false,
     }
   });
 
@@ -382,6 +393,7 @@ export default function ProductsPage() {
         subPhoto2: urls[2] || '',
         subPhoto3: urls[3] || '',
         imageHint: editingProduct.imageHint || 'artisan chocolate',
+        isCustomizable: editingProduct.isCustomizable || false,
       });
       setIdentityMode('existing');
     }
@@ -419,6 +431,7 @@ export default function ProductsPage() {
         subPhoto2: urls[2] || '',
         subPhoto3: urls[3] || '',
         imageHint: product.imageHint || 'artisan chocolate',
+        isCustomizable: product.isCustomizable || false,
       });
       setIdentityMode('existing');
     }, 100);
@@ -675,6 +688,20 @@ export default function ProductsPage() {
                         <FormLabel className="uppercase text-[10px] font-black tracking-widest text-muted-foreground">Product Weight (g)</FormLabel>
                         <FormControl><Input placeholder="e.g., 100" className="h-12 rounded-xl" {...field} value={field.value ?? ''} /></FormControl>
                         <FormMessage />
+                      </FormItem>
+                    )} />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <FormField control={form.control} name="isCustomizable" render={({ field }) => (
+                      <FormItem className="flex items-center justify-between p-6 rounded-2xl border-2 border-dashed border-primary/20 bg-primary/5">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-sm font-bold uppercase flex items-center gap-2">
+                             <Settings2 className="h-4 w-4 text-primary" /> Customizable Product
+                          </FormLabel>
+                          <FormDescription className="text-[10px]">Show this product in the "Customise Products" section.</FormDescription>
+                        </div>
+                        <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                       </FormItem>
                     )} />
                   </div>
@@ -1120,19 +1147,36 @@ export default function ProductsPage() {
       <PageHeader title="Artisan Portfolio" actions={
           <div className="flex gap-2">
             <Button asChild variant="outline" className="rounded-xl h-11 px-6 border-2"><Link href="/products/bin"><Trash2 className="mr-2 h-4 w-4" /> View Bin</Link></Button>
-            <Button onClick={() => setIsAddDialogOpen(true)} className="rounded-xl h-11 px-6 shadow-lg shadow-primary/20"><PlusCircle className="mr-2 h-4 w-4" /> New Creation</Button>
+            <Button onClick={() => { 
+                setEditingProduct(null); 
+                form.reset();
+                form.setValue('isCustomizable', activeTab === 'custom');
+                setIsAddDialogOpen(true); 
+            }} className="rounded-xl h-11 px-6 shadow-lg shadow-primary/20"><PlusCircle className="mr-2 h-4 w-4" /> New Creation</Button>
           </div>
       } />
+
+      <Tabs value={activeTab} onValueChange={(v: any) => setActiveTab(v)} className="w-full mb-8">
+        <TabsList className="grid w-full grid-cols-2 max-w-md h-12 rounded-2xl bg-muted/50 p-1">
+          <TabsTrigger value="standard" className="rounded-xl text-[10px] font-bold uppercase tracking-widest">Artisan Portfolio</TabsTrigger>
+          <TabsTrigger value="custom" className="rounded-xl text-[10px] font-bold uppercase tracking-widest">Customise Products</TabsTrigger>
+        </TabsList>
+      </Tabs>
       
-      {loading ? (<div className="flex justify-center py-20"><Loader2 className="animate-spin h-10 w-10 text-primary" /></div>) : products.length === 0 ? (
+      {loading ? (<div className="flex justify-center py-20"><Loader2 className="animate-spin h-10 w-10 text-primary" /></div>) : filteredProducts.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-80 border-2 border-dashed rounded-[2.5rem] bg-muted/50 text-center px-4">
            <PackageSearch className="h-16 w-16 text-muted-foreground mb-6" />
-           <p className="text-muted-foreground font-headline text-2xl italic">The collection is currently awaiting its first production batch.</p>
-           <Button variant="link" className="text-primary mt-4" onClick={() => setIsAddDialogOpen(true)}>Define prototype</Button>
+           <p className="text-muted-foreground font-headline text-2xl italic">The {activeTab === 'custom' ? 'customizable ' : ''}collection is currently awaiting its first production batch.</p>
+           <Button variant="link" className="text-primary mt-4" onClick={() => { 
+                setEditingProduct(null); 
+                form.reset();
+                form.setValue('isCustomizable', activeTab === 'custom');
+                setIsAddDialogOpen(true); 
+           }}>Define prototype</Button>
         </div>
       ) : (
         <div className="grid gap-8 md:gap-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((product) => (
+          {filteredProducts.map((product) => (
             <Card key={product.id} className="flex flex-col group overflow-hidden border-stone-100 shadow-sm hover:shadow-2xl transition-all duration-500 rounded-[2rem] bg-card relative">
               <CardHeader className="p-0 relative">
                  <button type="button" className="block w-full aspect-[4/3] relative overflow-hidden" onClick={() => setViewingProduct({ images: product.imageUrls, startIndex: 0, productName: product.name, hint: product.imageHint })}>
