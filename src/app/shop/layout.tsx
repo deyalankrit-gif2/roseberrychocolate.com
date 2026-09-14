@@ -11,6 +11,7 @@ import { signInAnonymously } from 'firebase/auth';
 import Image from 'next/image';
 import { Footer } from '@/components/footer';
 import { AuthModal } from '@/components/auth-modal';
+import { UserIndicator } from '@/components/user-indicator';
 
 interface ShopContextType {
   requireAuth: (callback: () => void) => void;
@@ -163,6 +164,8 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
 
               {/* Right: Actions */}
               <div className="flex items-center gap-4 md:gap-7 shrink-0">
+                <UserIndicator />
+                
                 {/* Track Orders */}
                 <Button 
                   variant="ghost" 

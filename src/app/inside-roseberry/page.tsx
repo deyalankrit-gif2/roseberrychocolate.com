@@ -28,6 +28,7 @@ import type { Facility, FacilitiesPageSettings } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Footer } from '@/components/footer';
 import { ArtisanPerimeter } from '@/components/artisan-perimeter';
+import { UserIndicator } from '@/components/user-indicator';
 
 function FacilityMainCard({ facility, index }: { facility: Facility; index: number }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -197,7 +198,9 @@ export default function InsideRoseberryPage() {
             </Link>
           </div>
 
-          <div className="flex-1" />
+          <div className="flex-1 flex justify-end">
+            <UserIndicator />
+          </div>
         </div>
       </header>
 

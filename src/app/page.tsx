@@ -29,6 +29,7 @@ import { Footer } from '@/components/footer';
 import { OccasionCard } from '@/components/occasion-card';
 import { cn } from '@/lib/utils';
 import { formatINR } from '@/lib/currency';
+import { UserIndicator } from '@/components/user-indicator';
 
 export default function LandingPage() {
   const firestore = useFirestore();
@@ -105,7 +106,8 @@ export default function LandingPage() {
             </nav>
 
             {/* Right: Actions */}
-            <div className="flex-shrink-0">
+            <div className="flex-shrink-0 flex items-center gap-6">
+              <UserIndicator />
               <Button 
                 asChild 
                 className="bg-[#3D1E16] hover:bg-[#4A251B] text-[#D4AF37] border border-[#D4AF37]/20 rounded-full h-10 md:h-12 px-6 md:px-8 font-black uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-black/20 transition-all hover:scale-105 active:scale-95 group"
