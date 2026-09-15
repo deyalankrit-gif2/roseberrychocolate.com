@@ -347,7 +347,7 @@ export default function OrdersPage() {
                     <Button 
                       disabled={!statusReason.trim()} 
                       onClick={() => statusToUpdate && handleUpdateStatus(statusToUpdate.id, statusToUpdate.status, statusReason)}
-                      className="flex-2 px-10 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-primary/20"
+                      className="flex-2 px-10 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-primary/20" 
                     >
                       Confirm & Update
                     </Button>
