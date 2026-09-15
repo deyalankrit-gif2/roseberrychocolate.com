@@ -19,7 +19,8 @@ import {
   Eye,
   FileText,
   Calendar,
-  Clock
+  Clock,
+  Truck
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -28,6 +29,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Order, Product, OrderHistoryItem } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
@@ -42,7 +44,6 @@ import { Input } from '@/components/ui/input';
 import { formatINR } from '@/lib/currency';
 import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
 import { cn } from '@/lib/utils';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function OrdersPage() {
   const firestore = useFirestore();
@@ -131,7 +132,7 @@ export default function OrdersPage() {
         await updateDoc(orderRef, { statusReason: deleteField() });
         toast({ title: 'Note Removed', description: `Status note for ${securityOp.target.id} has been cleared.` });
         if (viewingNote?.id === securityOp.target.id) setViewingNote(null);
-        if (viewingOrder?.id === securityOp.target.id) setViewingOrder({ ...viewingOrder, statusReason: undefined });
+        if (viewingOrder?.id === securityOp.target.id) setViewingOrder(prev => prev ? { ...prev, statusReason: undefined } : null);
       }
       
       // Reset flow
@@ -185,7 +186,7 @@ export default function OrdersPage() {
       updateData.statusReason = reason;
     }
 
-    // Workflow Synchronization Logic for Track My Order mappings
+    // Workflow Synchronization Logic
     if (status === 'Product Ready' || status === 'Ready for Dispatch' || status === 'Product Ready for Dispatch' || status === '8. Product Ready' || status === '9. Product Ready for Dispatch') {
       updateData.shippingStatus = 'Ready for Dispatch';
     } else if (status === 'Product Dispatched' || status === '10. Product Dispatched') {
@@ -400,6 +401,7 @@ export default function OrdersPage() {
         </DialogContent>
       </Dialog>
 
+      {/* View Order Details Dialog */}
       <Dialog open={!!viewingOrder} onOpenChange={(open) => !open && setViewingOrder(null)}>
         <DialogContent className="sm:max-w-md rounded-[2rem]">
           {viewingOrder && (
@@ -466,7 +468,6 @@ export default function OrdersPage() {
                         <ScrollArea className="h-[400px]">
                           <DropdownMenuItem onClick={() => setViewingOrder(order)} className="text-green-600 focus:text-green-600 font-bold">1. View Order Details</DropdownMenuItem>
                           
-                          {/* RESTORED: View Status Note */}
                           {order.statusReason && (
                             <DropdownMenuItem onClick={() => setViewingNote(order)} className="text-orange-500 focus:text-orange-500 font-bold">View Status Note</DropdownMenuItem>
                           )}
