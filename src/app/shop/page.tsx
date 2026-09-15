@@ -208,14 +208,16 @@ function ProductCard({ product, addToCart, isCustom = false }: { product: Produc
       isCustom ? "hover:border-primary/40" : "hover:border-primary/20"
     )}>
       <div className="aspect-[4/3] relative overflow-hidden bg-stone-50">
-        <Image 
-          src={product.imageUrls?.[0] || 'https://picsum.photos/seed/default/400/300'} 
-          alt={product.name} 
-          fill 
-          className={`object-cover transition-transform duration-[2s] ease-in-out ${product.availabilityStatus === 'Out of Stock' ? 'grayscale opacity-60' : 'group-hover:scale-110'}`}
-          data-ai-hint={product.imageHint}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-        />
+        <Link href={`/shop/product/${product.id}`} className="block h-full">
+          <Image 
+            src={product.imageUrls?.[0] || 'https://picsum.photos/seed/default/400/300'} 
+            alt={product.name} 
+            fill 
+            className={`object-cover transition-transform duration-[2s] ease-in-out ${product.availabilityStatus === 'Out of Stock' ? 'grayscale opacity-60' : 'group-hover:scale-110'}`}
+            data-ai-hint={product.imageHint}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+          />
+        </Link>
         
         <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
           {hasDiscount && (
@@ -245,17 +247,6 @@ function ProductCard({ product, addToCart, isCustom = false }: { product: Produc
             <Badge variant="destructive" className="uppercase tracking-widest text-[9px] py-1.5 px-4 shadow-xl font-black">Out of Stock</Badge>
           </div>
         )}
-
-        <div className="absolute inset-0 bg-stone-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col items-center justify-center gap-4 backdrop-blur-[2px]">
-          <Button 
-            size="lg" 
-            className="bg-white text-stone-900 hover:bg-stone-100 rounded-full px-10 h-14 shadow-2xl transform translate-y-6 group-hover:translate-y-0 transition-transform duration-500 font-bold" 
-            onClick={() => addToCart(product)}
-            disabled={product.availabilityStatus === 'Out of Stock'}
-          >
-              <ShoppingCart className="h-5 w-5 mr-3" /> {product.availabilityStatus === 'Out of Stock' ? 'Unavailable' : 'Add to Basket'}
-          </Button>
-        </div>
       </div>
       
       <CardHeader className="p-8 pb-3">
@@ -287,7 +278,15 @@ function ProductCard({ product, addToCart, isCustom = false }: { product: Produc
         </div>
       </CardContent>
       
-      <CardFooter className="p-8 pt-0">
+      <CardFooter className="p-8 pt-0 flex flex-col gap-3">
+        <Button 
+          className="w-full h-12 rounded-2xl font-bold uppercase text-[10px] tracking-widest shadow-lg shadow-primary/20" 
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); addToCart(product); }}
+          disabled={product.availabilityStatus === 'Out of Stock'}
+        >
+          <ShoppingCart className="h-4 w-4 mr-2" />
+          {product.availabilityStatus === 'Out of Stock' ? 'Unavailable' : 'Add to Basket'}
+        </Button>
         <Button variant="outline" className="w-full border-stone-100 hover:bg-stone-50 text-stone-600 rounded-2xl h-14 transition-all hover:border-primary/50 group-hover:bg-stone-900 group-hover:text-white group-hover:border-stone-900 font-bold uppercase text-xs tracking-widest" asChild>
             <Link href={`/shop/product/${product.id}`}>
               {product.availabilityStatus === 'Out of Stock' ? 'Check Availability' : 'Explore Details'}
