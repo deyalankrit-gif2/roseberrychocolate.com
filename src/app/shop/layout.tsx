@@ -150,7 +150,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               
               <div className="flex shrink-0 items-center justify-start gap-0.5 mr-2 lg:mr-0 min-w-0">
                 <Link href="/" className="hover:scale-105 transition-transform duration-500 block shrink-0">
-                  <Logo className="h-8 md:h-12 w-auto" />
+                  <Logo className="h-10 w-auto" />
                 </Link>
                 {showBackToShop && (
                   <Button 
@@ -164,7 +164,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                 )}
               </div>
 
-              <nav className="hidden lg:flex flex-1 items-center justify-center gap-x-2 xl:gap-x-5 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-4 min-w-0 whitespace-nowrap">
+              <nav className="hidden lg:flex flex-1 items-center items-center justify-center gap-x-2 xl:gap-x-5 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 px-4 min-w-0 whitespace-nowrap">
                 <Link href="/" className="relative group hover:text-amber-600 transition-colors duration-300">
                   Home
                   <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
@@ -234,7 +234,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
                         sizes="48px"
                       />
                     </div>
-                    {cartCount > 0 && (
+                    {firebaseUser && !firebaseUser.isAnonymous && cartCount > 0 && (
                       <span className="absolute top-1 right-1 flex h-4 w-4 md:h-5 md:w-5 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-primary text-[7px] md:text-[8px] font-black text-white shadow-lg border border-white animate-in zoom-in duration-300 z-20">
                         {cartCount}
                       </span>
