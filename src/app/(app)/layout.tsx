@@ -383,8 +383,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <NavSidebar pathname={pathname} />
-      <div className="flex flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between border-b bg-background/80 backdrop-blur-md px-4 md:px-6">
+      <div className="flex flex-1 flex-col h-svh overflow-hidden">
+        <header className="sticky top-0 z-50 flex h-16 shrink-0 items-center justify-between border-b bg-background/80 backdrop-blur-md px-4 md:px-6">
             <SidebarTrigger className="md:hidden" />
             <div className="flex flex-1 items-center justify-end gap-2 md:gap-4">
                 {mounted && hasLowStock && (
@@ -438,7 +438,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
         </header>
         <div className="flex-1 bg-background overflow-y-auto">
-            <div className="p-4 sm:p-6 lg:p-8 pt-8 md:pt-10">
+            <div className="p-4 sm:p-6 lg:p-8 pt-8 md:pt-10 pb-20">
               {isAuthReady && user ? children : (
                 <div className="space-y-6">
                   <Skeleton className="h-10 w-64" />

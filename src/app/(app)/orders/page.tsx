@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useRef, useEffect } from 'react';
@@ -100,6 +101,7 @@ export default function OrdersPage() {
       const verifier = recaptchaVerifierRef.current;
       if (!verifier) throw new Error('Recaptcha not initialized');
       
+      // Cleanest possible format for the Indian administrative line to ensure Firebase validation passes
       const result = await signInWithPhoneNumber(auth, '+919830983392', verifier);
       setConfirmationResult(result);
       setSecurityStep('verification');
@@ -238,7 +240,7 @@ export default function OrdersPage() {
   if (ordersLoading) return <div className="flex justify-center p-12"><Loader2 className="animate-spin h-10 w-10 text-primary" /></div>;
 
   return (
-    <div className="flex flex-col gap-8 pb-10">
+    <div className="flex flex-col gap-8">
       <div id="recaptcha-container"></div>
 
       {/* Unified Security Workflow Dialog */}
