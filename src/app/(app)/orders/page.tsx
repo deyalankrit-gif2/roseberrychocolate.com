@@ -499,12 +499,13 @@ export default function OrdersPage() {
               {orders && orders.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="h-64 text-center text-muted-foreground italic">
-                     <div className="flex flex-col items-center gap-2 opacity-30">
+                     <div className="flex flex-col items-center justify-center gap-2 opacity-30">
                         <FileText className="h-10 w-10" />
                         <p className="font-headline text-lg">The order log is silent.</p>
                      </div>
-                  </TableRow>
-                )}
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
