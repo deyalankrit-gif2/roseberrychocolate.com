@@ -263,7 +263,7 @@ export default function OrdersPage() {
                  <Button variant="ghost" onClick={handleCancelSecurity} className="flex-1 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest">Abort</Button>
                  <Button 
                   variant="destructive" 
-                  className="flex-2 px-10 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-destructive/20" 
+                  className="flex-2 px-10 h-12 rounded-xl font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-destructive/10" 
                   onClick={handleContinueToVerification}
                   disabled={isVerifying}
                  >
@@ -464,8 +464,8 @@ export default function OrdersPage() {
                   <TableCell className="p-6 text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" className="h-8 w-8 p-0 rounded-xl"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-72 rounded-xl border-2 shadow-2xl">
-                        <ScrollArea className="h-[400px]">
+                      <DropdownMenuContent align="end" className="w-72 rounded-xl border-2 shadow-2xl max-h-[90vh]">
+                        <ScrollArea className="h-[450px]">
                           <DropdownMenuItem onClick={() => setViewingOrder(order)} className="text-green-600 focus:text-green-600 font-bold">1. View Order Details</DropdownMenuItem>
                           
                           {order.statusReason && (
@@ -487,7 +487,7 @@ export default function OrdersPage() {
                           <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')} className={cn("transition-all", order.deliveryStatus === 'Expected Arrival Date' && "bg-primary/10 animate-pulse font-bold")}>12. Expected Arrival Date</DropdownMenuItem>
                           
                           <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className={cn("text-yellow-600 focus:text-yellow-600 font-bold", (order.deliveryStatus === 'Order On Hold' || order.deliveryStatus === '12. Order On Hold') && "bg-yellow-500/10 animate-pulse font-black")}>13. Order On Hold</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className={cn("text-red-600 focus:text-red-600 font-bold", (order.deliveryStatus === 'Order Rejected' || order.deliveryStatus === '13. Order Rejected') && "bg-red-600/10 animate-pulse font-black")}>14. Order Rejected</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className={cn("text-red-600 focus:text-red-600 font-bold", (order.deliveryStatus === 'Order Rejected' || order.deliveryStatus === '14. Order Rejected') && "bg-red-600/10 animate-pulse font-black")}>14. Order Rejected</DropdownMenuItem>
                           
                           <Separator className="my-1" />
                           <DropdownMenuItem onClick={() => handleStartSecurityFlow(order, 'order')} className="text-destructive">
@@ -501,11 +501,11 @@ export default function OrdersPage() {
               ))}
               {orders && orders.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-64 text-center text-muted-foreground italic">
-                     <div className="flex flex-col items-center justify-center gap-2 opacity-30">
-                        <FileText className="h-10 w-10" />
-                        <p className="font-headline text-lg">The order log is silent.</p>
-                     </div>
+                  <TableCell colSpan={6} className="h-64">
+                    <div className="flex flex-col items-center justify-center gap-2 opacity-30">
+                      <FileText className="h-10 w-10" />
+                      <p className="font-headline text-lg">The order log is silent.</p>
+                    </div>
                   </TableCell>
                 </TableRow>
               )}

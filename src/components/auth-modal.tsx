@@ -294,8 +294,6 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
     setIsLoading(true);
 
     try {
-      // Use a constant placeholder as Access Key is no longer required in UI but mandatory for SDK.
-      // Sign-in still uses the existing password flow.
       const placeholderPassword = 'RoseberryArtisan2024!';
       const userCredential = await createUserWithEmailAndPassword(auth, email, placeholderPassword);
       await sendEmailVerification(userCredential.user);
@@ -555,7 +553,7 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
                 </Button>
 
                 <div className="relative py-1">
-                  <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-stone-50" /></div>
+                  <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-stone-100" /></div>
                   <div className="relative flex justify-center text-[7px] font-black uppercase tracking-[0.4em]"><span className="bg-background px-3 text-stone-300">or</span></div>
                 </div>
 
@@ -658,38 +656,6 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
                    </div>
                  </div>
               </form>
-            )}
-
-            {view === 'verify-email' && (
-              <div className="flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in-95 duration-500">
-                <div className="h-24 w-24 bg-primary/10 rounded-[2rem] flex items-center justify-center shadow-inner">
-                  <Mail className="h-10 w-10 text-primary animate-pulse" />
-                </div>
-                <div className="space-y-2">
-                  <p className="text-lg font-bold text-stone-800">Verify your indulgence</p>
-                  <p className="text-xs text-stone-500 leading-relaxed px-4">
-                    We've sent a craft-protection link to <strong className="text-stone-900">{user?.email}</strong>. Please check it to continue your artisanal selection.
-                  </p>
-                </div>
-                
-                <div className="w-full space-y-3">
-                  <Button onClick={checkVerification} disabled={isVerifying} className="w-full h-14 rounded-2xl font-bold uppercase text-[10px] tracking-widest shadow-lg">
-                    {isVerifying ? <Loader2 className="animate-spin mr-2" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-                    I've Verified My Email
-                  </Button>
-                  <Button variant="outline" onClick={resendVerification} disabled={isLoading} className="w-full h-12 rounded-xl border-2 font-bold text-[10px] uppercase tracking-widest">
-                    {isLoading ? <Loader2 className="animate-spin" /> : <><RefreshCw className="mr-2 h-3.5 w-3.5" /> Resend Link</>}
-                  </Button>
-                </div>
-
-                <button 
-                  type="button" 
-                  onClick={() => { signOut(auth!); setView('sign-in'); }} 
-                  className="text-[9px] font-black uppercase tracking-widest text-stone-400 hover:text-primary transition-colors"
-                >
-                  Use different email
-                </button>
-              </div>
             )}
 
             {view === 'verify-email' && (
