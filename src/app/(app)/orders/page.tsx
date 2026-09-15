@@ -18,7 +18,8 @@ import {
   CheckCircle2,
   Eye,
   FileText,
-  Calendar
+  Calendar,
+  Clock
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -56,7 +57,6 @@ export default function OrdersPage() {
   const [viewingNote, setViewingNote] = useState<Order | null>(null);
   const [statusToUpdate, setStatusToUpdate] = useState<{ id: string, status: Order['deliveryStatus'] } | null>(null);
   const [statusReason, setStatusReason] = useState('');
-  const [isCleaningUp, setIsCleaningUp] = useState(false);
   
   // Unified Security Operation State
   const [securityOp, setSecurityOp] = useState<{ type: 'order' | 'note', target: Order } | null>(null);
@@ -153,33 +153,6 @@ export default function OrdersPage() {
     setConfirmationResult(null);
   };
 
-  const handleCleanupOrders = async () => {
-    if (!orders || orders.length <= 1 || !firestore) return;
-    
-    setIsCleaningUp(true);
-    const ordersToDelete = orders.slice(1);
-    
-    try {
-      const deletePromises = ordersToDelete.map(order => 
-        deleteDoc(doc(firestore, 'orders', order.id))
-          .catch(async (serverError) => {
-             const permissionError = new FirestorePermissionError({
-               path: doc(firestore, 'orders', order.id).path,
-               operation: 'delete',
-             });
-             errorEmitter.emit('permission-error', permissionError);
-          })
-      );
-
-      await Promise.all(deletePromises);
-      toast({ title: 'Cleanup Complete', description: `${ordersToDelete.length} orders removed. Topmost record preserved.` });
-    } catch (e) {
-      console.error('Cleanup failed', e);
-    } finally {
-      setIsCleaningUp(false);
-    }
-  };
-
   const handleUpdateStatus = (orderId: string, status: Order['deliveryStatus'], reason?: string) => {
     if (!firestore) return;
     const orderRef = doc(firestore, 'orders', orderId);
@@ -227,7 +200,7 @@ export default function OrdersPage() {
 
     updateDoc(orderRef, updateData)
       .then(() => {
-        toast({ title: 'Order Updated', description: `Order ${orderId} is now ${status}.` });
+        toast({ title: 'Stage Updated', description: `Order ${orderId} is now in '${status}' stage.` });
         setStatusToUpdate(null);
         setStatusReason('');
       })
@@ -473,22 +446,7 @@ export default function OrdersPage() {
         </DialogContent>
       </Dialog>
     
-      <PageHeader 
-        title="Orders" 
-        actions={
-          orders && orders.length > 1 && (
-            <Button 
-              variant="destructive" 
-              onClick={handleCleanupOrders} 
-              disabled={isCleaningUp}
-              className="rounded-xl h-10 px-6 font-bold uppercase text-[10px] tracking-widest shadow-xl shadow-destructive/10"
-            >
-              {isCleaningUp ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <ShieldAlert className="h-4 w-4 mr-2" />}
-              Artisan Cleanup
-            </Button>
-          )
-        }
-      />
+      <PageHeader title="Orders" />
       <Card className="rounded-[2rem] overflow-hidden border-none shadow-xl">
         <CardContent className="p-0">
           <Table>
@@ -545,9 +503,8 @@ export default function OrdersPage() {
                         <FileText className="h-10 w-10" />
                         <p className="font-headline text-lg">The order log is silent.</p>
                      </div>
-                  </TableCell>
-                </TableRow>
-              )}
+                  </TableRow>
+                )}
             </TableBody>
           </Table>
         </CardContent>
