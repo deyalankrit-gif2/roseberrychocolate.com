@@ -238,7 +238,7 @@ export default function OrdersPage() {
   if (ordersLoading) return <div className="flex justify-center p-12"><Loader2 className="animate-spin h-10 w-10 text-primary" /></div>;
 
   return (
-    <>
+    <div className="flex flex-col gap-8 pb-10">
       <div id="recaptcha-container"></div>
 
       {/* Unified Security Workflow Dialog */}
@@ -513,6 +513,6 @@ export default function OrdersPage() {
           </Table>
         </CardContent>
       </Card>
-    </>
+    </div>
   );
 }
