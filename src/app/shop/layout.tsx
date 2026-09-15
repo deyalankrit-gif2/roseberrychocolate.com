@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -6,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Loader2, Home, ArrowLeft } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
-import { useEffect, useState, createContext, useContext, useMemo } from 'react';
+import { useEffect, useState, createContext, useContext, useMemo, useCallback } from 'react';
 import { useAuth, useUser, useFirestore, useCollection, useDoc } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
 import { collection, query, where, doc } from 'firebase/firestore';
@@ -98,7 +97,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
 
     const initAuth = async () => {
       try {
-        // Idempotent initialization of anonymous session if no user exists.
         if (!firebaseUser) {
           setIsAuthInitializing(true);
           await signInAnonymously(auth);
@@ -113,7 +111,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
     initAuth();
   }, [auth, authLoading, firebaseUser]);
 
-  const requireAuth = (callback: () => void) => {
+  const requireAuth = useCallback((callback: () => void) => {
     const isAuthenticCustomer = firebaseUser && !firebaseUser.isAnonymous;
     const hasVerifiedIdentity = firebaseUser?.email ? firebaseUser.emailVerified : !!firebaseUser?.phoneNumber;
 
@@ -123,7 +121,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
       setPendingAction(() => callback);
       setIsAuthModalOpen(true);
     }
-  };
+  }, [firebaseUser]);
 
   const handleAuthSuccess = () => {
     if (pendingAction) {
