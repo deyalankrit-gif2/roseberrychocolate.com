@@ -6,7 +6,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
-import { ShoppingCart, Eye, Sparkles, Loader2, PackageSearch } from 'lucide-react';
+import { ShoppingCart, Sparkles, Loader2, PackageSearch } from 'lucide-react';
 import Link from 'next/link';
 import { useCollection, useFirestore } from '@/firebase';
 import { collection } from 'firebase/firestore';
@@ -254,11 +254,6 @@ function ProductCard({ product, addToCart, isCustom = false }: { product: Produc
             disabled={product.availabilityStatus === 'Out of Stock'}
           >
               <ShoppingCart className="h-5 w-5 mr-3" /> {product.availabilityStatus === 'Out of Stock' ? 'Unavailable' : 'Add to Basket'}
-          </Button>
-          <Button variant="ghost" asChild className="text-white hover:text-white hover:bg-white/10 rounded-full h-12 transform translate-y-12 group-hover:translate-y-0 transition-transform duration-700 font-medium">
-            <Link href={`/shop/product/${product.id}`}>
-                <Eye className="h-4 w-4 mr-2" /> View Details
-            </Link>
           </Button>
         </div>
       </div>
