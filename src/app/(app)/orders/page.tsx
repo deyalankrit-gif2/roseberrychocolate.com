@@ -462,37 +462,43 @@ export default function OrdersPage() {
                   <TableCell className="p-6 font-bold">{formatINR(order.totalAmount)}</TableCell>
                   <TableCell className="p-6"><Badge variant={getStatusBadgeVariant(order.deliveryStatus)} className="rounded-full px-3">{order.deliveryStatus}</Badge></TableCell>
                   <TableCell className="p-6 text-right">
-                    <DropdownMenu>
+                    <DropdownMenu modal={false}>
                       <DropdownMenuTrigger asChild><Button variant="ghost" className="h-8 w-8 p-0 rounded-xl"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-72 rounded-xl border-2 shadow-2xl max-h-[90vh]">
-                        <ScrollArea className="h-[450px]">
-                          <DropdownMenuItem onClick={() => setViewingOrder(order)} className="text-green-600 focus:text-green-600 font-bold">1. View Order Details</DropdownMenuItem>
-                          
-                          {order.statusReason && (
-                            <DropdownMenuItem onClick={() => setViewingNote(order)} className="text-orange-500 focus:text-orange-500 font-bold">View Status Note</DropdownMenuItem>
-                          )}
-                          
-                          <Separator className="my-1" />
-                          
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')} className={cn("transition-all", order.deliveryStatus === 'Order Confirmed' && "bg-primary/10 animate-pulse font-bold")}>2. Order Confirmed</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')} className={cn("transition-all", order.deliveryStatus === 'Sent for Production' && "bg-primary/10 animate-pulse font-bold")}>3. Sent for Production</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')} className={cn("transition-all", order.deliveryStatus === 'Production Started' && "bg-primary/10 animate-pulse font-bold")}>4. Production Started</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Ongoing')} className={cn("transition-all", order.deliveryStatus === 'Production Ongoing' && "bg-primary/10 animate-pulse font-bold")}>5. Production Ongoing</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Complete')} className={cn("transition-all", order.deliveryStatus === 'Production Complete' && "bg-primary/10 animate-pulse font-bold")}>6. Production Complete</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Packaging Complete')} className={cn("transition-all", order.deliveryStatus === 'Packaging Complete' && "bg-primary/10 animate-pulse font-bold")}>7. Packaging Complete</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready')} className={cn("transition-all", order.deliveryStatus === 'Product Ready' && "bg-primary/10 animate-pulse font-bold")}>8. Product Ready</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready for Dispatch')} className={cn("transition-all", order.deliveryStatus === 'Product Ready for Dispatch' && "bg-primary/10 animate-pulse font-bold")}>9. Product Ready for Dispatch</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Dispatched')} className={cn("transition-all", order.deliveryStatus === 'Product Dispatched' && "bg-primary/10 animate-pulse font-bold")}>10. Product Dispatched</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Delivered')} className={cn("transition-all", order.deliveryStatus === 'Product Delivered' && "bg-primary/10 animate-pulse font-bold")}>11. Product Delivered</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')} className={cn("transition-all", order.deliveryStatus === 'Expected Arrival Date' && "bg-primary/10 animate-pulse font-bold")}>12. Expected Arrival Date</DropdownMenuItem>
-                          
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className={cn("text-yellow-600 focus:text-yellow-600 font-bold", (order.deliveryStatus === 'Order On Hold' || order.deliveryStatus === '12. Order On Hold') && "bg-yellow-500/10 animate-pulse font-black")}>13. Order On Hold</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className={cn("text-red-600 focus:text-red-600 font-bold", (order.deliveryStatus === 'Order Rejected' || order.deliveryStatus === '14. Order Rejected') && "bg-red-600/10 animate-pulse font-black")}>14. Order Rejected</DropdownMenuItem>
-                          
-                          <Separator className="my-1" />
-                          <DropdownMenuItem onClick={() => handleStartSecurityFlow(order, 'order')} className="text-destructive">
-                            <Trash2 className="h-4 w-4" /> 15. Delete Order
-                          </DropdownMenuItem>
+                      <DropdownMenuContent 
+                        align="end" 
+                        className="w-72 rounded-xl border-2 shadow-2xl p-0 overflow-hidden max-h-[calc(100vh-140px)]"
+                        collisionPadding={10}
+                      >
+                        <ScrollArea className="h-[min(450px,calc(100vh-160px))]">
+                          <div className="p-1 space-y-0.5">
+                            <DropdownMenuItem onClick={() => setViewingOrder(order)} className="text-green-600 focus:text-green-600 font-bold">1. View Order Details</DropdownMenuItem>
+                            
+                            {order.statusReason && (
+                              <DropdownMenuItem onClick={() => setViewingNote(order)} className="text-orange-500 focus:text-orange-500 font-bold">View Status Note</DropdownMenuItem>
+                            )}
+                            
+                            <Separator className="my-1" />
+                            
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')} className={cn("transition-all", order.deliveryStatus === 'Order Confirmed' && "bg-primary/10 animate-pulse font-bold")}>2. Order Confirmed</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')} className={cn("transition-all", order.deliveryStatus === 'Sent for Production' && "bg-primary/10 animate-pulse font-bold")}>3. Sent for Production</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')} className={cn("transition-all", order.deliveryStatus === 'Production Started' && "bg-primary/10 animate-pulse font-bold")}>4. Production Started</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Ongoing')} className={cn("transition-all", order.deliveryStatus === 'Production Ongoing' && "bg-primary/10 animate-pulse font-bold")}>5. Production Ongoing</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Complete')} className={cn("transition-all", order.deliveryStatus === 'Production Complete' && "bg-primary/10 animate-pulse font-bold")}>6. Production Complete</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Packaging Complete')} className={cn("transition-all", order.deliveryStatus === 'Packaging Complete' && "bg-primary/10 animate-pulse font-bold")}>7. Packaging Complete</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready')} className={cn("transition-all", order.deliveryStatus === 'Product Ready' && "bg-primary/10 animate-pulse font-bold")}>8. Product Ready</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Ready for Dispatch')} className={cn("transition-all", order.deliveryStatus === 'Product Ready for Dispatch' && "bg-primary/10 animate-pulse font-bold")}>9. Product Ready for Dispatch</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Dispatched')} className={cn("transition-all", order.deliveryStatus === 'Product Dispatched' && "bg-primary/10 animate-pulse font-bold")}>10. Product Dispatched</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Delivered')} className={cn("transition-all", order.deliveryStatus === 'Product Delivered' && "bg-primary/10 animate-pulse font-bold")}>11. Product Delivered</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')} className={cn("transition-all", order.deliveryStatus === 'Expected Arrival Date' && "bg-primary/10 animate-pulse font-bold")}>12. Expected Arrival Date</DropdownMenuItem>
+                            
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className={cn("text-yellow-600 focus:text-yellow-600 font-bold", (order.deliveryStatus === 'Order On Hold' || order.deliveryStatus === '12. Order On Hold') && "bg-yellow-500/10 animate-pulse font-black")}>13. Order On Hold</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className={cn("text-red-600 focus:text-red-600 font-bold", (order.deliveryStatus === 'Order Rejected' || order.deliveryStatus === '14. Order Rejected') && "bg-red-600/10 animate-pulse font-black")}>14. Order Rejected</DropdownMenuItem>
+                            
+                            <Separator className="my-1" />
+                            <DropdownMenuItem onClick={() => handleStartSecurityFlow(order, 'order')} className="text-destructive">
+                              <Trash2 className="h-4 w-4" /> 15. Delete Order
+                            </DropdownMenuItem>
+                          </div>
                         </ScrollArea>
                       </DropdownMenuContent>
                     </DropdownMenu>
