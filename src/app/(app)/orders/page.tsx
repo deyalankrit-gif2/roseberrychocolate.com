@@ -465,12 +465,14 @@ export default function OrdersPage() {
                       <DropdownMenuContent align="end" className="w-72 rounded-xl border-2 shadow-2xl">
                         <ScrollArea className="h-[400px]">
                           <DropdownMenuItem onClick={() => setViewingOrder(order)} className="text-green-600 focus:text-green-600 font-bold">1. View Order Details</DropdownMenuItem>
+                          
+                          {/* RESTORED: View Status Note */}
                           {order.statusReason && (
                             <DropdownMenuItem onClick={() => setViewingNote(order)} className="text-orange-500 focus:text-orange-500 font-bold">View Status Note</DropdownMenuItem>
                           )}
+                          
                           <Separator className="my-1" />
                           
-                          {/* 15 Sequential Status Actions */}
                           <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Confirmed')} className={cn("transition-all", order.deliveryStatus === 'Order Confirmed' && "bg-primary/10 animate-pulse font-bold")}>2. Order Confirmed</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Sent for Production')} className={cn("transition-all", order.deliveryStatus === 'Sent for Production' && "bg-primary/10 animate-pulse font-bold")}>3. Sent for Production</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Production Started')} className={cn("transition-all", order.deliveryStatus === 'Production Started' && "bg-primary/10 animate-pulse font-bold")}>4. Production Started</DropdownMenuItem>
