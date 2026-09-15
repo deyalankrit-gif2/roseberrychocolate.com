@@ -291,14 +291,13 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
       return;
     }
 
-    if (password !== confirmPassword) {
-      toast({ variant: "destructive", title: "Passwords mismatch", description: "Please ensure both passwords match." });
-      return;
-    }
     setIsLoading(true);
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      // Use a constant placeholder as Access Key is no longer required in UI but mandatory for SDK.
+      // Sign-in still uses the existing password flow.
+      const placeholderPassword = 'RoseberryArtisan2024!';
+      const userCredential = await createUserWithEmailAndPassword(auth, email, placeholderPassword);
       await sendEmailVerification(userCredential.user);
       setView('verify-email');
       toast({ title: "Account Created", description: "A verification email has been sent to your inbox." });
@@ -589,40 +588,6 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
                           <Input type="email" placeholder="your@email.com" className="pl-10 h-12 rounded-xl" value={email} onChange={(e) => setEmail(e.target.value)} required />
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label className="uppercase text-[9px] font-black tracking-widest text-muted-foreground ml-1">Access Key</Label>
-                          <div className="relative">
-                            <Input 
-                              type={showPassword ? "text" : "password"} 
-                              placeholder="••••••••" 
-                              className="pr-10 h-12 rounded-xl" 
-                              value={password} 
-                              onChange={(e) => setPassword(e.target.value)} 
-                              required 
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowPassword(!showPassword)}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-300 hover:text-stone-500 transition-colors"
-                              aria-label={showPassword ? "Hide password" : "Show password"}
-                            >
-                              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                            </button>
-                          </div>
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="uppercase text-[9px] font-black tracking-widest text-muted-foreground ml-1">Confirm Key</Label>
-                          <Input 
-                            type={showPassword ? "text" : "password"} 
-                            placeholder="••••••••" 
-                            className="h-12 rounded-xl" 
-                            value={confirmPassword} 
-                            onChange={(e) => setConfirmPassword(e.target.value)} 
-                            required 
-                          />
-                        </div>
-                      </div>
                     </>
                   ) : (
                     <div className="space-y-2">
@@ -693,6 +658,38 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
                    </div>
                  </div>
               </form>
+            )}
+
+            {view === 'verify-email' && (
+              <div className="flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in-95 duration-500">
+                <div className="h-24 w-24 bg-primary/10 rounded-[2rem] flex items-center justify-center shadow-inner">
+                  <Mail className="h-10 w-10 text-primary animate-pulse" />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-lg font-bold text-stone-800">Verify your indulgence</p>
+                  <p className="text-xs text-stone-500 leading-relaxed px-4">
+                    We've sent a craft-protection link to <strong className="text-stone-900">{user?.email}</strong>. Please check it to continue your artisanal selection.
+                  </p>
+                </div>
+                
+                <div className="w-full space-y-3">
+                  <Button onClick={checkVerification} disabled={isVerifying} className="w-full h-14 rounded-2xl font-bold uppercase text-[10px] tracking-widest shadow-lg">
+                    {isVerifying ? <Loader2 className="animate-spin mr-2" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
+                    I've Verified My Email
+                  </Button>
+                  <Button variant="outline" onClick={resendVerification} disabled={isLoading} className="w-full h-12 rounded-xl border-2 font-bold text-[10px] uppercase tracking-widest">
+                    {isLoading ? <Loader2 className="animate-spin" /> : <><RefreshCw className="mr-2 h-3.5 w-3.5" /> Resend Link</>}
+                  </Button>
+                </div>
+
+                <button 
+                  type="button" 
+                  onClick={() => { signOut(auth!); setView('sign-in'); }} 
+                  className="text-[9px] font-black uppercase tracking-widest text-stone-400 hover:text-primary transition-colors"
+                >
+                  Use different email
+                </button>
+              </div>
             )}
 
             {view === 'verify-email' && (
