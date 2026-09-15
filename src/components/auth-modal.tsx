@@ -260,16 +260,21 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
   };
 
   const handleGoogleSignIn = async () => {
-    if (!auth) return;
+    if (!auth || isLoading) return;
     setIsLoading(true);
-    const provider = new GoogleAuthProvider();
+    
     try {
+      const provider = new GoogleAuthProvider();
+      // Use 'select_account' to force picking an account, which resolves some blank popup issues
+      provider.setCustomParameters({ prompt: 'select_account' });
+      
       const result = await signInWithPopup(auth, provider);
       await syncCustomerProfile(result.user.uid, { 
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL
       });
+      
       toast({ title: "Welcome back!", description: "Successfully authenticated via Google." });
       onSuccess?.();
       onOpenChange(false);
@@ -422,6 +427,8 @@ export function AuthModal({ isOpen, onOpenChange, onSuccess }: AuthModalProps) {
       message = "Password should be at least 6 characters.";
     } else if (code === 'auth/invalid-email') {
       message = "Please enter a valid email address.";
+    } else if (code === 'auth/operation-not-allowed') {
+      message = "Google Sign-In is not enabled. Please enable it in the Firebase Console under Authentication > Sign-in method.";
     } else if (code === 'auth/too-many-requests') {
       message = "Verification limits reached. For high-frequency testing, please whitelist this phone number in your Firebase Console.";
     } else if (code === 'auth/invalid-phone-number') {
