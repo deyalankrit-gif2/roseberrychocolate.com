@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -19,7 +18,8 @@ import {
   Headphones, 
   CheckCircle,
   CreditCard,
-  Info
+  Info,
+  Loader2
 } from 'lucide-react';
 import Link from 'next/link';
 import { Separator } from '@/components/ui/separator';
@@ -28,11 +28,14 @@ import { cn } from '@/lib/utils';
 import { formatINR } from '@/lib/currency';
 import { useUser } from '@/firebase';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useShopAuth } from '../layout';
 
 export default function CartPage() {
+  const { user, loading: authLoading } = useUser();
+  const { requireAuth } = useShopAuth();
   const [cart, setCart] = useState<any[]>([]);
   const [isClient, setIsClient] = useState(false);
-  const { user } = useUser();
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
   const cartHeaderImage = PlaceHolderImages.find(img => img.id === 'premium-cart-header');
 
@@ -53,6 +56,20 @@ export default function CartPage() {
       setCart([]);
     }
   }, []);
+
+  // Update authorization status based on auth state
+  useEffect(() => {
+    if (!authLoading && user && !user.isAnonymous) {
+      setIsAuthorized(true);
+    }
+  }, [authLoading, user]);
+
+  // Automatically trigger the authentication flow if visiting the cart unauthenticated
+  useEffect(() => {
+    if (isClient && !authLoading && (!user || user.isAnonymous) && !isAuthorized) {
+      requireAuth(() => setIsAuthorized(true));
+    }
+  }, [isClient, authLoading, user, requireAuth, isAuthorized]);
 
   const updateQuantity = (id: string, delta: number) => {
     const updated = cart.map(item => {
@@ -99,7 +116,6 @@ export default function CartPage() {
       discountedSubtotal += itemTotal;
 
       const rate = Number(item.gstRate || 18);
-      // Price is inclusive of GST: Base = Total / (1 + Rate/100)
       const baseValue = itemTotal / (1 + rate / 100);
       const gstAmount = itemTotal - baseValue;
       
@@ -133,7 +149,38 @@ export default function CartPage() {
     };
   }, [cart]);
 
-  if (!isClient) return null;
+  if (!isClient || authLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-32 space-y-6">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="text-stone-400 font-headline text-xl italic">Securing Your Selection...</p>
+      </div>
+    );
+  }
+
+  // Display access gateway if not authorized
+  if (!isAuthorized) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 md:py-32 space-y-8 md:space-y-10 animate-in fade-in zoom-in duration-700 px-4 text-center">
+        <div className="h-32 w-32 md:h-40 md:w-40 bg-stone-100 rounded-full flex items-center justify-center relative shadow-inner">
+          <Lock className="h-12 w-12 md:h-16 md:w-16 text-primary animate-pulse" />
+        </div>
+        <div className="space-y-4">
+          <h2 className="text-3xl md:text-4xl font-bold font-headline text-stone-900">Sign in to view your cart</h2>
+          <p className="text-stone-400 max-w-sm mx-auto text-base md:text-lg font-light leading-relaxed">
+            To protect your artisanal selection and provide a personalized experience, please log in to your account.
+          </p>
+        </div>
+        <Button 
+          size="lg" 
+          className="h-14 md:h-16 px-12 md:px-16 text-lg rounded-full shadow-xl shadow-primary/20 transition-all hover:scale-105 w-full sm:w-auto"
+          onClick={() => requireAuth(() => setIsAuthorized(true))}
+        >
+          Sign In to Your Account
+        </Button>
+      </div>
+    );
+  }
 
   if (cart.length === 0) {
     return (
