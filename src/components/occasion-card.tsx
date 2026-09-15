@@ -1,7 +1,6 @@
-
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCollection, useFirestore } from '@/firebase';
@@ -18,34 +17,47 @@ import { cn } from '@/lib/utils';
  */
 export function OccasionCard() {
   const firestore = useFirestore();
+  const [mounted, setMounted] = useState(false);
 
-  // Calculate current date in Indian Standard Time (YYYY-MM-DD)
-  const todayIST = useMemo(() => {
-    const options = { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' } as const;
-    const parts = new Intl.DateTimeFormat('en-CA', options).formatToParts(new Date());
-    const year = parts.find(p => p.type === 'year')?.value;
-    const month = parts.find(p => p.type === 'month')?.value;
-    const day = parts.find(p => p.type === 'day')?.value;
-    return `${year}-${month}-${day}`;
+  useEffect(() => {
+    setMounted(true);
   }, []);
 
+  // We fetch all active occasions and filter locally by date.
+  // This avoids compound query index requirements and handles 
+  // date-string format mismatches more gracefully.
   const occasionsQuery = useMemo(() => {
     if (!firestore) return null;
     return query(
       collection(firestore, 'occasions'),
-      where('isActive', '==', true),
-      where('date', '==', todayIST)
+      where('isActive', '==', true)
     );
-  }, [firestore, todayIST]);
+  }, [firestore]);
 
   const { data: activeOccasions, loading } = useCollection<OccasionMessage>(occasionsQuery);
 
-  if (loading || !activeOccasions || activeOccasions.length === 0) {
+  const occasion = useMemo(() => {
+    if (!mounted || !activeOccasions || activeOccasions.length === 0) return null;
+
+    // Generate today's date in Indian Standard Time formatted as YYYY-MM-DD
+    // This matches the format provided by standard <input type="date" />
+    const formatter = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    
+    // format() for en-CA locale is natively YYYY-MM-DD
+    const today = formatter.format(new Date()); 
+
+    return activeOccasions.find(o => o.date === today);
+  }, [activeOccasions, mounted]);
+
+  // Return null while loading, not mounted (SSR), or if no occasion matches today.
+  if (!mounted || loading || !occasion) {
     return null;
   }
-
-  // Use the first active occasion for today
-  const occasion = activeOccasions[0];
 
   return (
     <AnimatePresence>
