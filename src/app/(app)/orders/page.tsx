@@ -186,15 +186,15 @@ export default function OrdersPage() {
     }
 
     // Workflow Synchronization Logic for Track My Order mappings
-    if (status === 'Product Ready' || status === 'Ready for Dispatch' || status === 'Product Ready for Dispatch') {
+    if (status === 'Product Ready' || status === 'Ready for Dispatch' || status === 'Product Ready for Dispatch' || status === '8. Product Ready' || status === '9. Product Ready for Dispatch') {
       updateData.shippingStatus = 'Ready for Dispatch';
-    } else if (status === 'Product Dispatched') {
+    } else if (status === 'Product Dispatched' || status === '10. Product Dispatched') {
       updateData.shippingStatus = 'Dispatched';
-    } else if (status === 'Product Delivered') {
+    } else if (status === 'Product Delivered' || status === '11. Product Delivered') {
       updateData.shippingStatus = 'Delivered';
-    } else if (status === 'Order On Hold') {
+    } else if (status === 'Order On Hold' || status === '12. Order On Hold') {
       updateData.shippingStatus = 'On Hold';
-    } else if (status === 'Order Rejected') {
+    } else if (status === 'Order Rejected' || status === '13. Order Rejected') {
       updateData.shippingStatus = 'Cancelled';
     }
 
@@ -215,12 +215,12 @@ export default function OrdersPage() {
   };
 
   const handleActionClick = (orderId: string, status: Order['deliveryStatus']) => {
-    if (status === 'Order On Hold' || status === 'Order Rejected') {
+    if (status === 'Order On Hold' || status === 'Order Rejected' || status === '12. Order On Hold' || status === '13. Order Rejected') {
       setStatusToUpdate({ id: orderId, status });
     } else {
       handleUpdateStatus(orderId, status);
       // Trigger Shiprocket redirect if "Product Ready for Dispatch" is selected
-      if (status === 'Product Ready for Dispatch') {
+      if (status === 'Product Ready for Dispatch' || status === '9. Product Ready for Dispatch') {
         window.open('https://www.shiprocket.in/', '_blank');
       }
     }
@@ -334,7 +334,7 @@ export default function OrdersPage() {
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Notes / Reason</Label>
                   <Textarea 
-                    placeholder={statusToUpdate.status === 'Order On Hold' ? "Please enter a reason for putting this order on hold." : "Please enter a reason for rejecting this order."} 
+                    placeholder={statusToUpdate.status.includes('Hold') ? "Please enter a reason for putting this order on hold." : "Please enter a reason for rejecting this order."} 
                     className="rounded-xl min-h-[120px] border-2 focus:ring-primary/20"
                     value={statusReason}
                     onChange={(e) => setStatusReason(e.target.value)}
@@ -485,8 +485,8 @@ export default function OrdersPage() {
                           <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Product Delivered')} className={cn("transition-all", order.deliveryStatus === 'Product Delivered' && "bg-primary/10 animate-pulse font-bold")}>11. Product Delivered</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Expected Arrival Date')} className={cn("transition-all", order.deliveryStatus === 'Expected Arrival Date' && "bg-primary/10 animate-pulse font-bold")}>12. Expected Arrival Date</DropdownMenuItem>
                           
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className={cn("text-yellow-600 focus:text-yellow-600 font-bold", order.deliveryStatus === 'Order On Hold' && "bg-yellow-500/10 animate-pulse font-black")}>13. Order On Hold</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className={cn("text-red-600 focus:text-red-600 font-bold", order.deliveryStatus === 'Order Rejected' && "bg-red-600/10 animate-pulse font-black")}>14. Order Rejected</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order On Hold')} className={cn("text-yellow-600 focus:text-yellow-600 font-bold", (order.deliveryStatus === 'Order On Hold' || order.deliveryStatus === '12. Order On Hold') && "bg-yellow-500/10 animate-pulse font-black")}>13. Order On Hold</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleActionClick(order.id, 'Order Rejected')} className={cn("text-red-600 focus:text-red-600 font-bold", (order.deliveryStatus === 'Order Rejected' || order.deliveryStatus === '13. Order Rejected') && "bg-red-600/10 animate-pulse font-black")}>14. Order Rejected</DropdownMenuItem>
                           
                           <Separator className="my-1" />
                           <DropdownMenuItem onClick={() => handleStartSecurityFlow(order, 'order')} className="text-destructive">
