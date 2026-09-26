@@ -42,7 +42,6 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: '/Roseberry Logo.jpeg',
-    shortcut: '/Roseberry Logo.jpeg',
     apple: '/Roseberry Logo.jpeg',
   },
   openGraph: {
