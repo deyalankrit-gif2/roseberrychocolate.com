@@ -41,9 +41,9 @@ export const metadata: Metadata = {
     telephone: false,
   },
   icons: {
-    icon: '/Roseberry Logo.jpeg',
-    shortcut: '/Roseberry Logo.jpeg',
-    apple: '/Roseberry Logo.jpeg',
+    icon: '/Roseberry Logo.jpeg?v=1',
+    shortcut: '/Roseberry Logo.jpeg?v=1',
+    apple: '/Roseberry Logo.jpeg?v=1',
   },
   openGraph: {
     type: 'website',
