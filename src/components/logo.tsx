@@ -7,14 +7,14 @@ interface LogoProps {
 
 export function Logo({ className }: LogoProps) {
   return (
-    <div className={cn("relative aspect-[4/1] w-[200px]", className)}>
+    <div className={cn("relative aspect-square", className)}>
       <Image
-        src="/Roseberry Logo.jpeg"
+        src="/Roseberry Logo2.png"
         alt="Roseberry Chocolate Logo"
         fill
         className="object-contain"
         priority
-        sizes="(max-width: 768px) 150px, 200px"
+        sizes="(max-width: 768px) 100px, 150px"
       />
     </div>
   );
