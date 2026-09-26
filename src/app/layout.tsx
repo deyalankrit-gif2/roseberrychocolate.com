@@ -40,6 +40,11 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
+  icons: {
+    icon: '/Roseberry Logo.jpeg',
+    shortcut: '/Roseberry Logo.jpeg',
+    apple: '/Roseberry Logo.jpeg',
+  },
   openGraph: {
     type: 'website',
     locale: 'en_IN',
