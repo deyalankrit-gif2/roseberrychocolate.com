@@ -208,7 +208,7 @@ export default function CartPage() {
         <div className="flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
            <div className="w-32 h-32 md:w-48 md:h-48 relative rounded-full overflow-hidden bg-rose-50 shadow-inner">
               <Image 
-                src="/Roseberry Logo.jpeg" 
+                src="/Roseberry Logo.png" 
                 alt={cartHeaderImage?.description || "Your Luxury Selection"} 
                 fill 
                 className="object-cover" 

@@ -58,9 +58,9 @@ export const metadata: Metadata = {
      ROSEBERRY FAVICON
      ========================= */
   icons: {
-    icon: '/Roseberry Logo.jpeg',
-    shortcut: '/Roseberry Logo.jpeg',
-    apple: '/Roseberry Logo.jpeg',
+    icon: '/Roseberry Logo.png',
+    shortcut: '/Roseberry Logo.png',
+    apple: '/Roseberry Logo.png',
   },
 
   /* =========================
@@ -132,7 +132,7 @@ export default function RootLayout({
     name: 'Roseberry Chocolate',
     alternateName: 'Roseberry Chocolate LLP',
     url: 'https://roseberrychocolate.com',
-    logo: 'https://roseberrychocolate.com/Roseberry Logo.jpeg',
+    logo: 'https://roseberrychocolate.com/Roseberry Logo.png',
 
     contactPoint: {
       '@type': 'ContactPoint',
