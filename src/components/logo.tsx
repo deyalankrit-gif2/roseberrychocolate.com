@@ -9,7 +9,7 @@ export function Logo({ className }: LogoProps) {
   return (
     <div className={cn("relative aspect-square", className)}>
       <Image
-        src="/Roseberry Logo2.png"
+        src="/Roseberry Logo.png"
         alt="Roseberry Chocolate Logo"
         fill
         className="object-contain"
