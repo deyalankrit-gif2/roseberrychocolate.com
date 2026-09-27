@@ -21,7 +21,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Logo } from '@/components/logo';
 import { useCollection, useDoc, useFirestore } from '@/firebase';
 import { collection, query, where, doc } from 'firebase/firestore';
 import type { Facility, FacilitiesPageSettings } from '@/lib/types';
@@ -29,6 +28,7 @@ import { cn } from '@/lib/utils';
 import { Footer } from '@/components/footer';
 import { ArtisanPerimeter } from '@/components/artisan-perimeter';
 import { UserIndicator } from '@/components/user-indicator';
+import { PublicHeader } from '@/components/public-header';
 
 function FacilityMainCard({ facility, index }: { facility: Facility; index: number }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -183,23 +183,9 @@ export default function InsideRoseberryPage() {
     <div className="min-h-screen bg-stone-50 font-body relative overflow-x-hidden">
       <div className="fixed inset-0 pointer-events-none opacity-[0.03] z-0 bg-[url('https://www.transparenttextures.com/patterns/natural-paper.png')]"></div>
 
-      <header className="sticky top-0 z-50 w-full border-b bg-white/70 backdrop-blur-xl pl-1 md:pl-2 pr-6 md:pr-10 lg:pr-12 h-20 flex items-center shadow-sm">
-        <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-2 lg:gap-8">
-          <div className="flex shrink-0 justify-start items-center min-w-0 gap-2 md:gap-4 lg:gap-6">
-            <Link href="/" className="hover:scale-105 transition-transform duration-500 block shrink-0">
-              <Logo className="h-10 w-auto" />
-            </Link>
-            <Link href="/" className="flex items-center gap-3 group shrink-0">
-              <ArrowLeft className="h-5 w-5 text-stone-400 group-hover:text-primary transition-colors group-hover:-translate-x-1" />
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-stone-400 group-hover:text-stone-900 transition-colors whitespace-nowrap">Return to Home</span>
-            </Link>
-          </div>
-          
-          <div className="flex shrink-0 justify-end items-center min-w-0 gap-4">
-            <UserIndicator />
-          </div>
-        </div>
-      </header>
+      <PublicHeader />
+
+      <div className="h-20 md:h-24 shrink-0"></div>
 
       <main className="relative z-10">
         <section className="relative h-[80vh] flex flex-col items-center justify-center overflow-hidden">
